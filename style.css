@@ -1373,24 +1373,6 @@ body[data-theme="light"] .icon-moon { display: block; }
     margin-bottom: 12px;
 }
 
-.timeline-school + .timeline-school {
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px dashed var(--border-color);
-}
-
-.timeline-school .timeline-org {
-    margin-bottom: 6px;
-}
-
-.timeline-school-date {
-    margin-left: 6px;
-    font-size: 0.75rem;
-    font-weight: 600;
-    color: var(--text-secondary);
-    white-space: nowrap;
-}
-
 .timeline-item[data-category="teaching"] .timeline-org {
     color: var(--accent-light);
 }

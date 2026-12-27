@@ -145,6 +145,134 @@
         }
     }
 
+    /* ---------------- One section at a time (index) ----------------
+       Home shows the hero and a tile for each section. A menu item, tile or link
+       shows only that section, with previous/next buttons at its end.
+       Without JavaScript every section stays visible as before. */
+    var heroSec = document.getElementById('hero');
+    var pageSections = Array.prototype.filter.call(document.querySelectorAll('section'), function (s) { return s !== heroSec && s.id; });
+    if (heroSec && document.querySelector('.hero-split') && pageSections.length) {
+        document.body.classList.add('views-on');
+        var ICONS = { about: 'fa-user', skills: 'fa-microchip', 'leadership-plcs': 'fa-people-group', publications: 'fa-book-bookmark', experience: 'fa-timeline', awards: 'fa-award', media: 'fa-newspaper' };
+        var COUNT = {
+            skills: function (s) { return s.querySelectorAll('.skill-item-card').length; },
+            'leadership-plcs': function (s) { return s.querySelectorAll('.leader-card').length; },
+            publications: function (s) { return s.querySelectorAll('.pub-item').length; },
+            experience: function (s) { return s.querySelectorAll('.timeline-item').length; },
+            awards: function (s) { return s.querySelectorAll('.award-item, .grant-card').length; },
+            media: function (s) { return s.querySelectorAll('.media-card').length; }
+        };
+        var navLabel = function (id) {
+            var a = document.querySelector('.nav-links a[href="#' + id + '"]');
+            return a ? a.textContent.trim() : '';
+        };
+        var esc = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+
+        // tiles
+        var explore = document.createElement('div');
+        explore.className = 'home-explore';
+        explore.id = 'explore';
+        var tilesHTML = pageSections.map(function (s, i) {
+            var h = s.querySelector('.section-title');
+            var sub = s.querySelector('.section-subtitle');
+            var n = COUNT[s.id] ? COUNT[s.id](s) : 0;
+            var title = navLabel(s.id) || (h ? h.textContent.trim() : s.id);
+            return '<a class="home-tile" href="#' + s.id + '">' +
+                '<span class="tile-top"><i class="fa-solid ' + (ICONS[s.id] || 'fa-circle') + '" aria-hidden="true"></i>' +
+                '<span class="tile-num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span></span>' +
+                '<strong>' + esc(title) + '</strong>' +
+                '<span class="tile-sub">' + esc(sub ? sub.textContent.trim() : (h ? h.textContent.trim() : '')) + '</span>' +
+                (n ? '<span class="tile-count">' + n + ' entries</span>' : '') +
+                '<span class="tile-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>';
+        }).join('');
+        var appsCount = (document.querySelector('.map-stage') && (document.querySelector('.map-stage').getAttribute('data-apps') || '').split('|').filter(Boolean).length) || 0;
+        tilesHTML += '<a class="home-tile tile-vibe" href="vibe-portfolio.html"><span class="tile-top"><i class="fa-solid fa-code" aria-hidden="true"></i><span class="tile-num" aria-hidden="true">' + String(pageSections.length + 1).padStart(2, '0') + '</span></span>' +
+            '<strong>Vibe Apps</strong><span class="tile-sub">AI-Human Prototyped Solutions</span>' +
+            (appsCount ? '<span class="tile-count">' + appsCount + ' apps</span>' : '') +
+            '<span class="tile-go" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a>';
+        explore.innerHTML = '<div class="section-container"><div class="explore-grid">' + tilesHTML + '</div></div>';
+        heroSec.insertAdjacentElement('afterend', explore);
+
+        // prev / next at the end of each section
+        pageSections.forEach(function (s, i) {
+            var body = s.querySelector('.section-body') || s.querySelector('.section-container');
+            if (!body) return;
+            var prev = pageSections[i - 1], next = pageSections[i + 1];
+            var navEl = document.createElement('nav');
+            navEl.className = 'section-pager';
+            navEl.setAttribute('aria-label', 'Section navigation');
+            navEl.innerHTML =
+                (prev ? '<a class="pager-btn" href="#' + prev.id + '"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> ' + esc(navLabel(prev.id) || prev.id) + '</a>' : '<a class="pager-btn" href="#hero"><i class="fa-solid fa-house" aria-hidden="true"></i> Home</a>') +
+                '<a class="pager-btn pager-home" href="#hero"><i class="fa-solid fa-table-cells-large" aria-hidden="true"></i> All sections</a>' +
+                (next ? '<a class="pager-btn pager-next" href="#' + next.id + '">' + esc(navLabel(next.id) || next.id) + ' <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>' : '<a class="pager-btn pager-next" href="vibe-portfolio.html">Vibe Apps <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></a>');
+            body.appendChild(navEl);
+        });
+
+        var showView = function (fromHash) {
+            var id = (location.hash || '').replace(/^#/, '');
+            var target = id ? document.getElementById(id) : null;
+            var sec = target ? (target.tagName === 'SECTION' ? target : target.closest('section')) : null;
+            var home = !sec || sec === heroSec;
+            heroSec.classList.toggle('view-hidden', !home);
+            explore.classList.toggle('view-hidden', !home);
+            pageSections.forEach(function (s) {
+                var on = s === sec;
+                s.classList.toggle('view-hidden', !on);
+                if (on && fromHash && !reduced) { s.classList.remove('view-enter'); void s.offsetWidth; s.classList.add('view-enter'); }
+            });
+            document.querySelectorAll('.nav-link, .mobile-nav-link').forEach(function (a) {
+                var on = !home && a.getAttribute('href') === '#' + sec.id;
+                a.classList.toggle('active', on);
+                if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+            });
+            if (fromHash) {
+                if (!home && target && target !== sec) {
+                    requestAnimationFrame(function () { target.scrollIntoView({ behavior: 'auto', block: 'start' }); });
+                } else if (home && id === 'explore') {
+                    requestAnimationFrame(function () { explore.scrollIntoView({ behavior: 'auto' }); });
+                } else {
+                    window.scrollTo(0, 0);
+                }
+            }
+            window.dispatchEvent(new Event('scroll'));
+        };
+        window.addEventListener('hashchange', function () { showView(true); });
+        showView(!!location.hash);
+    }
+
+    /* ---------------- Vibe Apps: filter by category ---------------- */
+    var vibeGrid = document.querySelector('.vibe-grid');
+    if (vibeGrid) {
+        document.body.classList.add('vibe-page');
+        var cards = Array.prototype.slice.call(vibeGrid.querySelectorAll('.vibe-card'));
+        var cats = [];
+        cards.forEach(function (c) {
+            var b = c.querySelector('.vibe-category-badge');
+            var key = b ? b.className.replace('vibe-category-badge', '').trim() : 'other';
+            c.setAttribute('data-cat', key);
+            if (!cats.some(function (x) { return x.key === key; })) cats.push({ key: key, label: b ? b.textContent.trim() : key, n: 0 });
+            cats.filter(function (x) { return x.key === key; })[0].n++;
+        });
+        var bar = document.createElement('div');
+        bar.className = 'vibe-filter';
+        bar.setAttribute('role', 'group');
+        bar.setAttribute('aria-label', 'Filter apps by category');
+        bar.innerHTML = '<button type="button" class="vf-btn active" data-cat="all" aria-pressed="true">All <span>' + cards.length + '</span></button>' +
+            cats.map(function (c) { return '<button type="button" class="vf-btn vf-' + c.key + '" data-cat="' + c.key + '" aria-pressed="false">' + c.label + ' <span>' + c.n + '</span></button>'; }).join('');
+        vibeGrid.parentNode.insertBefore(bar, vibeGrid);
+        bar.addEventListener('click', function (e) {
+            var btn = e.target.closest('.vf-btn');
+            if (!btn) return;
+            var cat = btn.getAttribute('data-cat');
+            bar.querySelectorAll('.vf-btn').forEach(function (b) { var on = b === btn; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+            cards.forEach(function (c) {
+                var show = cat === 'all' || c.getAttribute('data-cat') === cat;
+                c.classList.toggle('vf-hidden', !show);
+                if (show && !reduced) { c.classList.remove('view-enter'); void c.offsetWidth; c.classList.add('view-enter'); }
+            });
+        });
+    }
+
     /* ---------------- Shared canvas helpers ---------------- */
     function setupCanvas(canvas, box) {
         var ctx = canvas.getContext('2d');
@@ -370,7 +498,7 @@
                 var p = localXY(e), it = pick(p.x, p.y);
                 if (it) {
                     if (it.kind === 'a') window.location.href = appsHref + '#projects';
-                    else { var target = document.getElementById('research-agenda'); if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }
+                    else { location.hash = 'research-agenda'; }
                 }
             }
         };

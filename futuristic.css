@@ -700,3 +700,100 @@ body.views-on section:not(.hero-section) .section-container { padding-top: 112px
 
 /* Three research studies: let the last card span the row */
 .agenda-grid > .agenda-card-item:last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ---------- Research agenda: question, gap, approach, contribution ---------- */
+.agenda-lead { margin-bottom: 26px; }
+.agenda-question {
+    margin: 18px 0 20px;
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #0d1b2a, #133a33);
+    color: #fff;
+    font-family: var(--font-heading);
+    font-size: clamp(1.05rem, 1.8vw, 1.3rem);
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+}
+.agenda-question span {
+    display: block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #9be3bb;
+}
+.agenda-question strong { color: #9be3bb; }
+.agenda-flow {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    counter-reset: none;
+}
+.agenda-flow li {
+    position: relative;
+    padding: 12px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    background: var(--bg-secondary);
+    font-weight: 600;
+    font-size: 0.92rem;
+}
+.agenda-flow li em {
+    font-style: normal;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    margin-right: 6px;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--brand-soft);
+    color: var(--primary-dark);
+}
+.agenda-flow li span { display: block; margin-top: 4px; font-weight: 400; font-size: 0.8rem; color: var(--text-secondary); }
+.agenda-flow li:not(:last-child)::after {
+    content: '';
+    position: absolute;
+    right: -9px;
+    top: 50%;
+    width: 8px;
+    height: 8px;
+    border-top: 2px solid var(--brand);
+    border-right: 2px solid var(--brand);
+    transform: translateY(-50%) rotate(45deg);
+    z-index: 1;
+}
+.study-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.study-grid > .agenda-card-item:last-child:nth-child(odd) { grid-column: auto; }
+.study-card { align-items: flex-start; }
+.study-tag {
+    display: inline-block;
+    margin-bottom: 6px;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: #0b5a70;
+}
+.study-rows { margin: 10px 0 0; display: grid; gap: 10px; }
+.study-row { display: grid; grid-template-columns: 108px minmax(0, 1fr); gap: 12px; }
+.study-row dt {
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    color: var(--primary-dark);
+    padding-top: 3px;
+}
+.study-row dd { margin: 0; font-size: 0.93rem; line-height: 1.55; color: var(--text-secondary); }
+.study-row:first-child dd { color: var(--text-primary); font-weight: 600; }
+.agenda-closing {
+    margin-top: 20px;
+    padding-left: 14px;
+    border-left: 3px solid var(--brand);
+    color: var(--text-secondary);
+    font-style: italic;
+}
+@media (max-width: 768px) {
+    .agenda-flow { grid-template-columns: minmax(0, 1fr); }
+    .agenda-flow li:not(:last-child)::after { right: 50%; top: auto; bottom: -9px; transform: translateX(50%) rotate(135deg); }
+    .study-row { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+    .study-card { flex-direction: column; gap: 10px; padding: 18px; }
+}

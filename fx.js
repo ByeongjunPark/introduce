@@ -103,7 +103,7 @@
 
     /* ---------------- Card spotlight + gentle tilt ---------------- */
     var CARD_SEL = '.profile-sidebar-card,.academic-callout,.research-agenda-block,.agenda-card-item,.secondary-card-item,.skill-item-card,.pub-item,.timeline-content,.leader-card,.award-item,.grant-card,.media-card,.vibe-card';
-    var TILT_SEL = '.agenda-card-item,.skill-item-card,.leader-card,.grant-card,.vibe-card,.secondary-card-item,.award-item,.media-card';
+    var TILT_SEL = '.skill-item-card,.leader-card,.grant-card,.vibe-card,.secondary-card-item,.award-item,.media-card';
     if (finePointer) {
         document.querySelectorAll(CARD_SEL).forEach(function (card) {
             var canTilt = !reduced && card.matches(TILT_SEL);

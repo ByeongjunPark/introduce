@@ -32,11 +32,10 @@
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css?v=2.2">
-    <link rel="stylesheet" href="futuristic.css?v=3.0">
-    <meta name="theme-color" content="#070b14">
+    <link rel="stylesheet" href="futuristic.css?v=4.0">
+    <meta name="theme-color" content="#f6f8f7">
 </head>
-<body data-theme="dark">
-    <script>try{if(localStorage.getItem('bjp-theme')==='light')document.body.setAttribute('data-theme','light');}catch(e){}</script>
+<body data-theme="light">
     <a class="skip-link" href="#about">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     <!-- Navigation -->
@@ -56,10 +55,6 @@
                 <li><a href="vibe-portfolio.html" class="nav-link"><i class="fa-solid fa-code"></i> Vibe Apps</a></li>
             </ul>
             <div class="nav-actions">
-                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="true" aria-label="Switch to light theme">
-                    <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
-                    <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
-                </button>
                 <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
@@ -83,7 +78,6 @@
 
     <!-- Hero Section -->
     <section class="hero-section" id="hero">
-        <canvas class="neural-canvas" aria-hidden="true"></canvas>
         <div class="hero-bg-shapes">
             <div class="shape shape-1"></div>
             <div class="shape shape-2"></div>
@@ -122,15 +116,16 @@
                     </div>
                 </div>
             </div>
-            <aside class="hero-console fade-in" aria-label="Current research questions">
-                <div class="console-bar" aria-hidden="true"><i></i><i></i><i></i><span>research_agenda.md</span></div>
-                <div class="console-body">
-                    <p class="console-line"><b>$</b> human agency in human-AI orchestration</p>
-                    <a class="console-q" href="#research-agenda"><em>Q1</em> AI-Based Feedback Acceptance &amp; Engagement</a>
-                    <a class="console-q" href="#research-agenda"><em>Q2</em> Feedback Literacy &amp; Agentic Scaffolding</a>
-                    <a class="console-q" href="#research-agenda"><em>Q3</em> Cognitive Residue via AI Interaction</a>
-                    <a class="console-q" href="#research-agenda"><em>Q4</em> Impact on Learner Agency &amp; Metacognition</a>
-                    <div class="console-meter" aria-hidden="true"></div>
+            <aside class="hero-map fade-in" aria-label="Current research questions">
+                <div class="map-head" aria-hidden="true"><span class="map-dot"></span>research_map</div>
+                <div class="map-stage">
+                    <canvas class="map-canvas" aria-hidden="true"></canvas>
+                </div>
+                <div class="map-qs">
+                    <a class="map-q" href="#research-agenda"><em>Q1</em><span>AI-Based Feedback Acceptance &amp; Engagement</span></a>
+                    <a class="map-q" href="#research-agenda"><em>Q2</em><span>Feedback Literacy &amp; Agentic Scaffolding</span></a>
+                    <a class="map-q" href="#research-agenda"><em>Q3</em><span>Cognitive Residue via AI Interaction</span></a>
+                    <a class="map-q" href="#research-agenda"><em>Q4</em><span>Impact on Learner Agency &amp; Metacognition</span></a>
                 </div>
             </aside>
         </div>
@@ -138,8 +133,11 @@
 
     <!-- About Section -->
     <section class="about-section" id="about">
-        <div class="section-container">
-            <h2 class="section-title text-center">About Me</h2>
+        <div class="section-container section-grid section-grid--stack">
+            <header class="section-head">
+                <h2 class="section-title text-center">About Me</h2>
+            </header>
+            <div class="section-body">
             
             <div class="about-academic-layout">
                 <!-- Left: Profile Photo Sidebar -->
@@ -308,16 +306,20 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
     <!-- Skills Section -->
     <section class="skills-section" id="skills">
-        <div class="section-container">
-            <h2 class="section-title text-center">Core Technologies & Skills</h2>
+        <div class="section-container section-grid">
+            <header class="section-head">
+                <h2 class="section-title text-center">Core Technologies & Skills</h2>
             <p class="section-subtitle text-center">
                 Technical capabilities and frameworks deployed in educational technology, administrative automation, and research.
             </p>
+            </header>
+            <div class="section-body">
             <div class="skills-block">
                 <div class="skills-grid-detailed">
                     <!-- Skill 1 -->
@@ -354,14 +356,18 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
     <!-- Leadership in PLCs Section -->
     <section class="leadership-plcs-section" id="leadership-plcs">
-        <div class="section-container">
-            <h2 class="section-title text-center">PLC Leadership</h2>
+        <div class="section-container section-grid">
+            <header class="section-head">
+                <h2 class="section-title text-center">PLC Leadership</h2>
             <p class="section-subtitle text-center">Founding and leading Professional Learning Communities (PLCs) to drive digital innovation in education.</p>
+            </header>
+            <div class="section-body">
             
             <div class="leadership-grid">
                 <!-- Org 1 -->
@@ -410,14 +416,18 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
     <!-- Publications Section -->
     <section class="publications-section" id="publications">
-        <div class="section-container">
-            <h2 class="section-title text-center">Publications</h2>
+        <div class="section-container section-grid">
+            <header class="section-head">
+                <h2 class="section-title text-center">Publications</h2>
             <p class="section-subtitle text-center">Academic contributions and research publications in educational technology and digital education.</p>
+            </header>
+            <div class="section-body">
             
             <div class="publications-list">
                 <!-- Pub 1 -->
@@ -513,13 +523,17 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
     <!-- Experience Timeline Section -->
     <section class="experience-section" id="experience">
-        <div class="section-container">
-            <h2 class="section-title text-center">Work Experience & Initiatives</h2>
+        <div class="section-container section-grid">
+            <header class="section-head">
+                <h2 class="section-title text-center">Work Experience & Initiatives</h2>
+            </header>
+            <div class="section-body">
             <div class="filter-controls">
                 <button class="filter-btn active" data-filter="all">All Experiences</button>
                 <button class="filter-btn" data-filter="school">Classroom & School Projects</button>
@@ -749,14 +763,18 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
     <!-- Awards & Research Grants Section -->
     <section class="awards-section" id="awards">
-        <div class="section-container">
-            <h2 class="section-title text-center">Awards & Grants</h2>
+        <div class="section-container section-grid">
+            <header class="section-head">
+                <h2 class="section-title text-center">Awards & Grants</h2>
             <p class="section-subtitle text-center">Selected ministerial commendations, institutional awards, and funded research grants recognizing contributions to educational innovation.</p>
+            </header>
+            <div class="section-body">
             
             <h3 class="sub-section-title">Selected Honors and Awards</h3>
             <div class="awards-grid">
@@ -843,13 +861,17 @@
                     </div>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
     <!-- Key Media Coverages & Columns Section -->
     <section class="media-section" id="media">
-        <div class="section-container">
-            <h2 class="section-title text-center">Key Media Coverages & Presentations</h2>
+        <div class="section-container section-grid">
+            <header class="section-head">
+                <h2 class="section-title text-center">Key Media Coverages & Presentations</h2>
+            </header>
+            <div class="section-body">
             <div class="media-grid">
                 <!-- Column 1 -->
                 <div class="media-card">
@@ -1008,6 +1030,7 @@
                     <a href="http://www.gndomin.com/news/articleView.html?idxno=237313" target="_blank" class="media-link">Read Article <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
@@ -1025,6 +1048,6 @@
 
     <!-- Script -->
     <script src="script.js?v=1.1"></script>
-    <script src="fx.js?v=3.0"></script>
+    <script src="fx.js?v=4.0"></script>
 </body>
 </html>

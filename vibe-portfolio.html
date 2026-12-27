@@ -32,11 +32,10 @@
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css?v=2.2">
-    <link rel="stylesheet" href="futuristic.css?v=3.0">
-    <meta name="theme-color" content="#070b14">
+    <link rel="stylesheet" href="futuristic.css?v=4.0">
+    <meta name="theme-color" content="#f6f8f7">
 </head>
-<body data-theme="dark">
-    <script>try{if(localStorage.getItem('bjp-theme')==='light')document.body.setAttribute('data-theme','light');}catch(e){}</script>
+<body data-theme="light">
     <a class="skip-link" href="#projects">Skip to content</a>
     <div class="scroll-progress" aria-hidden="true"></div>
     <!-- Navigation -->
@@ -56,10 +55,6 @@
                 <li><a href="vibe-portfolio.html" class="nav-link active"><i class="fa-solid fa-code"></i> Vibe Apps</a></li>
             </ul>
             <div class="nav-actions">
-                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="true" aria-label="Switch to light theme">
-                    <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
-                    <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
-                </button>
                 <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
@@ -107,11 +102,14 @@
 
     <!-- Vibe Portfolio Section -->
     <section class="vibe-portfolio-section" id="projects">
-        <div class="section-container">
-            <h2 class="section-title text-center">AI-Human Prototyped Solutions</h2>
+        <div class="section-container section-grid section-grid--stack">
+            <header class="section-head">
+                <h2 class="section-title text-center">AI-Human Prototyped Solutions</h2>
             <p class="section-subtitle text-center">
                 These tools are categorized and sorted by their pedagogical applications, technical architecture, and implementation complexity.
             </p>
+            </header>
+            <div class="section-body">
 
             <div class="vibe-grid">
                 <!-- ==================== GROUP 1: INTERACTIVE LEARNING SIMULATIONS & GAMIFICATION ==================== -->
@@ -389,6 +387,7 @@
                     <a href="https://share.gemini.google/QlkWbu6BzelP" target="_blank" class="btn btn-primary vibe-card-btn">Launch Assistant <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
                 </div>
             </div>
+            </div>
         </div>
     </section>
 
@@ -406,6 +405,6 @@
 
     <!-- Script -->
     <script src="script.js?v=1.1"></script>
-    <script src="fx.js?v=3.0"></script>
+    <script src="fx.js?v=4.0"></script>
 </body>
 </html>

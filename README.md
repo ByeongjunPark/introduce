@@ -8,9 +8,8 @@ The project is built entirely with clean, semantic **HTML5**, **CSS3 Custom Prop
 
 - **Pioneer of Vibe Coding & EdTech Branding**: Strong visual identity that focuses on system architecture and pedagogical logic.
 - **Dynamic Timeline Filtering**: Allows users (professors) to filter experience items by *Public Schools*, *Policy & TFs*, and *EdTech Projects*.
-- **Dark/Light Theme Toggle**: Seamless transition between dark and light modes with system/local preferences persisted.
 - **Academic Citation Section**: Detailed publication history with direct links to DOIs and reports.
-- **Futuristic Interaction Layer (v3)**: A live neural-network canvas in the hero, a research-questions console, pointer-reactive cards, and a scroll progress bar. All motion stops under `prefers-reduced-motion`, and the canvas pauses when off-screen.
+- **Futuristic Interaction Layer (v4)**: A bright research-lab frame with a floating pill nav and sticky section heads, a live research map in the hero (built from the page's own research interests), pointer-reactive cards, and a scroll progress bar. All motion stops under `prefers-reduced-motion`, and the canvas pauses when off-screen.
 - **Responsive Layout**: Fluid layout optimized for desktops, tablets, and mobile devices.
 - **SEO & Social Share Ready**: Prepared with metadata tags for search engine discoverability and social previews (OpenGraph).
 
@@ -21,8 +20,8 @@ introduce/
 ├── index.html        # Main HTML structure & Content
 ├── style.css         # Styling system & theme custom properties
 ├── script.js         # Navigation, filtering & scroll reveal
-├── futuristic.css    # v3 look: dark neural theme, #45AF76, glow cards (loads after style.css)
-├── fx.js             # v3 motion: neural-network hero canvas, role typer, card spotlight/tilt, theme toggle
+├── futuristic.css    # v4 look: bright lab frame, pill nav, sticky section heads, #45AF76 (loads after style.css)
+├── fx.js             # v4 motion: hero research map, role typer, card spotlight/tilt, magnetic buttons
 └── README.md         # Deployment & usage manual
 ```
 

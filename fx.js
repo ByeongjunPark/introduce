@@ -1,6 +1,6 @@
 /* ==========================================================================
    FUTURISTIC LAYER: interactions (v4, light)
-   Research map in the hero, role typer, stat counters, scroll progress,
+   Spinning research universe in the hero, role typer, stat counters, scroll progress,
    card spotlight + tilt, magnetic buttons, staggered reveal, and a faint
    neural canvas on pages without a map. No external libraries.
    Everything honors prefers-reduced-motion and pauses when off-screen.
@@ -179,173 +179,211 @@
         return { start: start, isRunning: function () { return running; } };
     }
 
-    /* ---------------- Research map (hero) ----------------
-       Center: the research core named in data-center. Topics: the page's own
-       "Primary Research Interests" tags. Signals flow from topics to the center. */
+    /* ---------------- Research universe (hero): a 3D sphere you can spin ----------------
+       Points: the page's own research-interest tags (green) and the vibe apps listed in
+       data-apps (cyan), spread evenly on a sphere around the core question (data-center).
+       It turns slowly on its own; drag (or swipe sideways on a phone) to spin it.
+       Tap a research point to jump to the agenda, an app point to open the Vibe Apps page. */
     var mapCanvas = document.querySelector('.map-canvas');
     if (mapCanvas && mapCanvas.getContext) {
         var stage = mapCanvas.parentElement;
-        var M = setupCanvas(mapCanvas, stage);
-        var ctx = M.ctx;
-        var topicLabels = Array.prototype.map.call(document.querySelectorAll('.interest-tag'), function (t) { return t.textContent.trim(); }).filter(Boolean).slice(0, 8);
+        var S = setupCanvas(mapCanvas, stage);
+        var ctx = S.ctx;
         var tags = Array.prototype.slice.call(document.querySelectorAll('.interest-tag'));
-        var center, topics = [], sats = [], signals = [];
-        var pointer = { x: -999, y: -999, in: false }, hover = null, drag = null, t0 = 0;
+        var research = tags.map(function (t) { return t.textContent.trim(); }).filter(Boolean);
+        var apps = (stage.getAttribute('data-apps') || '').split('|').filter(Boolean);
+        var appsHref = stage.getAttribute('data-apps-href') || 'vibe-portfolio.html';
+        var coreLabel = stage.getAttribute('data-center') || 'Cognitive Residue';
 
-        var layout = function () {
-            M.resize();
-            var W = M.W, H = M.H, rx = W * 0.36, ry = H * 0.34;
-            center = { x: W / 2, y: H / 2, hx: W / 2, hy: H / 2, label: stage.getAttribute('data-center') || 'Cognitive Residue', center: true, r: 9 };
-            topics = topicLabels.map(function (label, i) {
-                var a = (i / topicLabels.length) * Math.PI * 2 - Math.PI / 2 + 0.25;
-                var hx = W / 2 + Math.cos(a) * rx, hy = H / 2 + Math.sin(a) * ry;
-                return { x: hx, y: hy, hx: hx, hy: hy, vx: 0, vy: 0, label: label, r: 5.5, phase: Math.random() * 6.28, idx: i };
-            });
-            sats = [];
-            var n = W < 420 ? 14 : 24;
-            for (var i = 0; i < n; i++) {
-                var host = topics[i % topics.length] || center;
-                var ang = Math.random() * 6.28, dist = 26 + Math.random() * 30;
-                sats.push({ host: host, ang: ang, dist: dist, speed: (Math.random() * 0.6 + 0.2) * (Math.random() < 0.5 ? -1 : 1), r: Math.random() * 1.4 + 1, x: 0, y: 0 });
-            }
-            signals = [];
-        };
+        // interleave so research points spread across the globe
+        var items = [], ri = 0, ai = 0, step = Math.max(1, Math.round(apps.length / Math.max(1, research.length)));
+        while (ri < research.length || ai < apps.length) {
+            if (ri < research.length) items.push({ label: research[ri], kind: 'r', tagIndex: ri++ });
+            for (var k = 0; k < step && ai < apps.length; k++) items.push({ label: apps[ai++], kind: 'a' });
+        }
+        var N = items.length, GOLD = Math.PI * (3 - Math.sqrt(5));
+        items.forEach(function (it, i) {
+            var y = 1 - (i / Math.max(1, N - 1)) * 2, r = Math.sqrt(1 - y * y), th = GOLD * i;
+            it.x = Math.cos(th) * r; it.y = y * 0.92; it.z = Math.sin(th) * r;
+        });
 
-        var pill = function (x, y, text, lit, isCenter) {
-            ctx.font = (isCenter ? '700 13px ' : '600 11.5px ') + 'Inter, system-ui, sans-serif';
-            var w = ctx.measureText(text).width + (isCenter ? 22 : 16), h = isCenter ? 28 : 22;
-            var bx = Math.max(4, Math.min(M.W - w - 4, x - w / 2)), by = y + (isCenter ? 14 : 10);
-            if (by + h > M.H - 4) by = y - h - (isCenter ? 14 : 10);
+        var rotY = 0.6, rotX = -0.28, velY = reduced ? 0 : 0.003, velX = 0;
+        var AUTO = 0.003, intro = reduced ? 1 : 0, hover = null, projected = [];
+        var dragging = false, moved = 0, lastX = 0, lastY = 0, lastT = 0;
+
+        var rr = function (x, y, w, h, r) {
             ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(bx, by, w, h, h / 2); else ctx.rect(bx, by, w, h);
-            ctx.fillStyle = isCenter ? '#0d1b2a' : (lit ? '#e7f5ed' : 'rgba(255,255,255,0.92)');
-            ctx.fill();
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = isCenter ? '#0d1b2a' : (lit ? 'rgba(69,175,118,0.8)' : 'rgba(13,27,42,0.12)');
-            ctx.stroke();
-            ctx.fillStyle = isCenter ? '#ffffff' : (lit ? '#185e3b' : '#2b3a4d');
-            ctx.textBaseline = 'middle';
-            ctx.fillText(text, bx + (isCenter ? 11 : 8), by + h / 2 + 0.5);
+            if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
+        };
+        var label = function (p, text, style) {
+            ctx.font = style.font;
+            var w = ctx.measureText(text).width + style.pad * 2, h = style.h;
+            var x = Math.max(4, Math.min(S.W - w - 4, p.sx - w / 2));
+            var y = p.sy + style.dy;
+            if (y + h > S.H - 4) y = p.sy - h - style.dy;
+            ctx.globalAlpha = style.alpha;
+            rr(x, y, w, h, h / 2);
+            ctx.fillStyle = style.bg; ctx.fill();
+            if (style.border) { ctx.lineWidth = 1; ctx.strokeStyle = style.border; ctx.stroke(); }
+            ctx.fillStyle = style.ink; ctx.textBaseline = 'middle';
+            ctx.fillText(text, x + style.pad, y + h / 2 + 0.5);
+            ctx.globalAlpha = 1;
         };
 
-        var drawMap = function (dt) {
-            var W = M.W, H = M.H, i, n, p;
-            t0 += dt;
+        var drawSphere = function (dt) {
+            var W = S.W, H = S.H, cx = W / 2, cy = H / 2;
+            var R = Math.min(W, H) * (W < 480 ? 0.36 : 0.38);
             ctx.clearRect(0, 0, W, H);
 
-            // physics: topics spring to home, bob gently, get nudged by pointer
-            for (i = 0; i < topics.length; i++) {
-                n = topics[i];
-                if (n === drag) continue;
-                var bob = reduced ? 0 : Math.sin(t0 * 0.0012 + n.phase) * 6;
-                var tx = n.hx + bob * 0.6, ty = n.hy + bob;
-                n.vx += (tx - n.x) * 0.02; n.vy += (ty - n.y) * 0.02;
-                if (pointer.in && !drag) {
-                    var dx = n.x - pointer.x, dy = n.y - pointer.y, d2 = dx * dx + dy * dy;
-                    if (d2 < 6400 && d2 > 1) { var f = 0.9 / Math.sqrt(d2); n.vx += dx * f * 0.2; n.vy += dy * f * 0.2; }
+            if (dt) {
+                if (intro < 1) intro = Math.min(1, intro + dt / 1300);
+                if (!dragging) {
+                    var target = reduced ? 0 : AUTO;
+                    velY += (target - velY) * 0.02;
+                    velX *= 0.94;
+                    rotY += velY * dt / 16;
+                    rotX += velX * dt / 16;
+                    rotX += (-0.28 - rotX) * 0.01;
                 }
-                n.vx *= 0.84; n.vy *= 0.84;
-                n.x += n.vx * (dt ? dt / 16 : 0); n.y += n.vy * (dt ? dt / 16 : 0);
             }
-            if (!dt) { topics.forEach(function (t) { if (t !== drag) { t.x = t.hx; t.y = t.hy; } }); }
+            var e = 1 - Math.pow(1 - intro, 3);                 // ease-out for the opening "burst"
+            var spin = rotY + (1 - e) * 2.4;
+            var cyR = Math.cos(spin), syR = Math.sin(spin), cxR = Math.cos(rotX), sxR = Math.sin(rotX);
+            var scale = 0.25 + 0.75 * e;
 
-            // edges: center to every topic, plus a ring between neighbours
-            for (i = 0; i < topics.length; i++) {
-                n = topics[i];
-                var lit = hover === n;
-                var g = ctx.createLinearGradient(center.x, center.y, n.x, n.y);
-                g.addColorStop(0, lit ? 'rgba(69,175,118,0.85)' : 'rgba(69,175,118,0.35)');
-                g.addColorStop(1, lit ? 'rgba(56,189,248,0.85)' : 'rgba(56,189,248,0.25)');
-                ctx.strokeStyle = g; ctx.lineWidth = lit ? 2 : 1.2;
-                ctx.beginPath(); ctx.moveTo(center.x, center.y); ctx.lineTo(n.x, n.y); ctx.stroke();
-                var nb = topics[(i + 1) % topics.length];
-                ctx.strokeStyle = 'rgba(13,27,42,0.08)'; ctx.lineWidth = 1;
-                ctx.setLineDash([3, 4]);
-                ctx.beginPath(); ctx.moveTo(n.x, n.y); ctx.lineTo(nb.x, nb.y); ctx.stroke();
-                ctx.setLineDash([]);
-                if (dt && Math.random() < 0.012) signals.push({ from: n, t: 0, speed: 0.0006 + Math.random() * 0.0005 });
-            }
+            // orbit rings (equator + two tilted) for the globe silhouette
+            ctx.lineWidth = 1;
+            [[0, 'rgba(69,175,118,0.28)'], [1.05, 'rgba(56,189,248,0.18)'], [-1.05, 'rgba(13,27,42,0.10)']].forEach(function (ring) {
+                ctx.beginPath();
+                for (var a = 0; a <= 64; a++) {
+                    var t = (a / 64) * Math.PI * 2;
+                    var x = Math.cos(t), y = 0, z = Math.sin(t);
+                    var ty = y * Math.cos(ring[0]) - x * Math.sin(ring[0]), tx = x * Math.cos(ring[0]) + y * Math.sin(ring[0]);
+                    x = tx; y = ty;
+                    var x1 = x * cyR + z * syR, z1 = -x * syR + z * cyR;
+                    var y1 = y * cxR - z1 * sxR, z2 = y * sxR + z1 * cxR;
+                    var f = 2.6 / (2.6 - z2 * 0.6);
+                    var px = cx + x1 * R * f * scale, py = cy + y1 * R * f * scale;
+                    a ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+                }
+                ctx.strokeStyle = ring[1]; ctx.stroke();
+            });
 
-            // satellites orbit their topic
-            for (i = 0; i < sats.length; i++) {
-                p = sats[i];
-                p.ang += p.speed * (dt || 0) * 0.0015;
-                p.x = p.host.x + Math.cos(p.ang) * p.dist; p.y = p.host.y + Math.sin(p.ang) * p.dist * 0.8;
-                ctx.strokeStyle = 'rgba(13,27,42,0.07)'; ctx.lineWidth = 1;
-                ctx.beginPath(); ctx.moveTo(p.host.x, p.host.y); ctx.lineTo(p.x, p.y); ctx.stroke();
-                ctx.fillStyle = hover === p.host ? 'rgba(69,175,118,0.9)' : 'rgba(13,27,42,0.28)';
-                ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
-            }
+            // project points
+            projected = items.map(function (it) {
+                var x1 = it.x * cyR + it.z * syR, z1 = -it.x * syR + it.z * cyR;
+                var y1 = it.y * cxR - z1 * sxR, z2 = it.y * sxR + z1 * cxR;
+                var f = 2.6 / (2.6 - z2 * 0.6);
+                return { it: it, sx: cx + x1 * R * f * scale, sy: cy + y1 * R * f * scale, z: z2, f: f };
+            }).sort(function (a, b) { return a.z - b.z; });
 
-            // signals: feedback travelling to the center
-            for (i = signals.length - 1; i >= 0; i--) {
-                var s = signals[i];
-                s.t += s.speed * dt;
-                if (s.t >= 1) { signals.splice(i, 1); continue; }
-                var sx = s.from.x + (center.x - s.from.x) * s.t, sy = s.from.y + (center.y - s.from.y) * s.t;
-                ctx.fillStyle = 'rgba(69,175,118,' + (0.9 - s.t * 0.4).toFixed(2) + ')';
-                ctx.beginPath(); ctx.arc(sx, sy, 2.6, 0, 6.283); ctx.fill();
-            }
+            // spokes to the core
+            projected.forEach(function (p) {
+                var front = (p.z + 1) / 2, on = hover === p.it;
+                ctx.strokeStyle = p.it.kind === 'r'
+                    ? 'rgba(69,175,118,' + (on ? 0.9 : 0.08 + front * 0.32).toFixed(3) + ')'
+                    : 'rgba(14,116,144,' + (on ? 0.8 : 0.04 + front * 0.18).toFixed(3) + ')';
+                ctx.lineWidth = on ? 2 : 1;
+                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
+            });
 
-            // center pulse
-            var pulse = reduced ? 0 : (t0 * 0.0006) % 1;
-            ctx.strokeStyle = 'rgba(69,175,118,' + (0.5 * (1 - pulse)).toFixed(2) + ')';
+            // core
+            var pulse = reduced ? 0.4 : ((performance.now() * 0.0006) % 1);
+            ctx.strokeStyle = 'rgba(69,175,118,' + (0.45 * (1 - pulse)).toFixed(2) + ')';
             ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(center.x, center.y, 12 + pulse * 26, 0, 6.283); ctx.stroke();
-            ctx.fillStyle = '#45AF76';
-            ctx.beginPath(); ctx.arc(center.x, center.y, center.r, 0, 6.283); ctx.fill();
-            ctx.fillStyle = '#fff';
-            ctx.beginPath(); ctx.arc(center.x, center.y, 3.2, 0, 6.283); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx, cy, 14 + pulse * 30, 0, 6.283); ctx.stroke();
+            var g = ctx.createRadialGradient(cx - 4, cy - 4, 1, cx, cy, 14);
+            g.addColorStop(0, '#9be3bb'); g.addColorStop(1, '#45AF76');
+            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 6.283); ctx.fill();
 
-            // topic nodes + labels
-            for (i = 0; i < topics.length; i++) {
-                n = topics[i];
-                var on = hover === n;
+            // points + labels, back to front
+            projected.forEach(function (p) {
+                var front = (p.z + 1) / 2, on = hover === p.it, isR = p.it.kind === 'r';
+                var r = (isR ? 6 : 4) * p.f * (on ? 1.35 : 1);
+                ctx.globalAlpha = 0.25 + front * 0.75;
+                ctx.fillStyle = isR ? '#45AF76' : '#0e7490';
+                ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, 6.283); ctx.fill();
                 ctx.fillStyle = '#fff';
-                ctx.strokeStyle = on ? '#45AF76' : 'rgba(13,27,42,0.35)';
-                ctx.lineWidth = on ? 3 : 2;
-                ctx.beginPath(); ctx.arc(n.x, n.y, on ? n.r + 2 : n.r, 0, 6.283); ctx.fill(); ctx.stroke();
-                pill(n.x, n.y, n.label, on, false);
-            }
-            pill(center.x, center.y, center.label, false, true);
+                ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 0.42, 0, 6.283); ctx.fill();
+                ctx.globalAlpha = 1;
+                var showLabel = on || (isR && p.z > -0.15) || (!isR && p.z > 0.55);
+                if (showLabel && e > 0.85) {
+                    var a = on ? 1 : Math.min(1, (p.z + (isR ? 0.15 : -0.55)) * 3);
+                    label(p, p.it.label, isR
+                        ? { font: '600 12px Inter, system-ui, sans-serif', pad: 9, h: 24, dy: 9, alpha: a, bg: on ? '#e7f5ed' : 'rgba(255,255,255,0.94)', border: on ? 'rgba(69,175,118,0.9)' : 'rgba(69,175,118,0.45)', ink: '#185e3b' }
+                        : { font: '500 11px Inter, system-ui, sans-serif', pad: 7, h: 20, dy: 7, alpha: a * 0.95, bg: on ? '#e6f4f8' : 'rgba(255,255,255,0.86)', border: on ? 'rgba(14,116,144,0.8)' : 'rgba(13,27,42,0.10)', ink: '#0b5a70' });
+                }
+            });
+            // core label on top
+            label({ sx: cx, sy: cy }, coreLabel, { font: '700 13px Inter, system-ui, sans-serif', pad: 11, h: 28, dy: 18, alpha: 1, bg: '#0d1b2a', border: null, ink: '#ffffff' });
         };
 
         var pick = function (x, y) {
-            var best = null, bd = 900;
-            topics.forEach(function (n) { var dx = n.x - x, dy = n.y - y, d = dx * dx + dy * dy; if (d < bd) { bd = d; best = n; } });
+            var best = null, bd = 22 * 22;
+            for (var i = projected.length - 1; i >= 0; i--) {
+                var p = projected[i];
+                if (p.z < -0.2) continue;
+                var dx = p.sx - x, dy = p.sy - y, d = dx * dx + dy * dy;
+                if (d < bd) { bd = d; best = p.it; }
+            }
             return best;
         };
         var localXY = function (e) { var r = mapCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-        var setHover = function (n) {
-            if (hover === n) return;
-            hover = n;
-            mapCanvas.classList.toggle('is-hover', !!n);
-            tags.forEach(function (t, i) { t.classList.toggle('is-lit', !!n && n.idx === i); });
-            if (!loop.isRunning()) drawMap(0);
+        var setHover = function (it) {
+            if (hover === it) return;
+            hover = it;
+            mapCanvas.classList.toggle('is-hover', !!it);
+            tags.forEach(function (t, i) { t.classList.toggle('is-lit', !!it && it.kind === 'r' && it.tagIndex === i); });
+            if (!loop.isRunning()) drawSphere(0);
         };
 
+        mapCanvas.addEventListener('pointerdown', function (e) {
+            dragging = true; moved = 0;
+            lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
+            velY = 0; velX = 0;
+            mapCanvas.classList.add('is-dragging');
+            if (e.pointerType === 'mouse' && mapCanvas.setPointerCapture) mapCanvas.setPointerCapture(e.pointerId);
+        });
         mapCanvas.addEventListener('pointermove', function (e) {
             var p = localXY(e);
-            pointer.x = p.x; pointer.y = p.y; pointer.in = true;
-            if (drag) { drag.x = p.x; drag.y = p.y; if (!loop.isRunning()) drawMap(0); return; }
-            setHover(pick(p.x, p.y));
+            if (dragging) {
+                var now = performance.now(), dtm = Math.max(8, now - lastT);
+                var dx = e.clientX - lastX, dy = e.clientY - lastY;
+                moved += Math.abs(dx) + Math.abs(dy);
+                rotY += dx * 0.008;
+                if (e.pointerType === 'mouse') rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.006));
+                velY = (dx * 0.008) * 16 / dtm;
+                velX = e.pointerType === 'mouse' ? (dy * 0.006) * 16 / dtm : 0;
+                lastX = e.clientX; lastY = e.clientY; lastT = now;
+                if (!loop.isRunning()) drawSphere(0);
+                return;
+            }
+            if (e.pointerType === 'mouse') setHover(pick(p.x, p.y));
         });
-        mapCanvas.addEventListener('pointerleave', function () { pointer.in = false; if (!drag) setHover(null); });
-        mapCanvas.addEventListener('pointerdown', function (e) {
-            if (e.pointerType !== 'mouse') return;
-            var p = localXY(e), n = pick(p.x, p.y);
-            if (n) { drag = n; drag.moved = false; mapCanvas.classList.add('is-dragging'); mapCanvas.setPointerCapture(e.pointerId); }
-        });
-        mapCanvas.addEventListener('pointerup', function () {
-            if (drag) { drag.vx = drag.vy = 0; drag = null; mapCanvas.classList.remove('is-dragging'); }
-        });
+        var endDrag = function (e) {
+            if (!dragging) return;
+            dragging = false;
+            mapCanvas.classList.remove('is-dragging');
+            velY = Math.max(-0.08, Math.min(0.08, velY));
+            velX = Math.max(-0.05, Math.min(0.05, velX));
+            if (e && e.type === 'pointerup' && moved < 6) {
+                var p = localXY(e), it = pick(p.x, p.y);
+                if (it) {
+                    if (it.kind === 'a') window.location.href = appsHref + '#projects';
+                    else { var target = document.getElementById('research-agenda'); if (target) target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' }); }
+                }
+            }
+        };
+        mapCanvas.addEventListener('pointerup', endDrag);
+        mapCanvas.addEventListener('pointercancel', function () { dragging = false; mapCanvas.classList.remove('is-dragging'); });
+        mapCanvas.addEventListener('pointerleave', function () { if (!dragging) setHover(null); });
 
-        layout();
-        var loop = runLoop(stage, drawMap);
-        drawMap(0);
+        S.resize();
+        var loop = runLoop(stage, drawSphere);
+        drawSphere(0);
         loop.start();
-        var mapResize = 0;
-        window.addEventListener('resize', function () { clearTimeout(mapResize); mapResize = setTimeout(function () { layout(); drawMap(0); }, 150); });
+        var sphereResize = 0;
+        window.addEventListener('resize', function () { clearTimeout(sphereResize); sphereResize = setTimeout(function () { S.resize(); drawSphere(0); }, 150); });
     }
 
     /* ---------------- Faint neural canvas (pages without a map) ---------------- */

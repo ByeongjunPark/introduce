@@ -10,6 +10,7 @@ The project is built entirely with clean, semantic **HTML5**, **CSS3 Custom Prop
 - **Dynamic Timeline Filtering**: Allows users (professors) to filter experience items by *Public Schools*, *Policy & TFs*, and *EdTech Projects*.
 - **Dark/Light Theme Toggle**: Seamless transition between dark and light modes with system/local preferences persisted.
 - **Academic Citation Section**: Detailed publication history with direct links to DOIs and reports.
+- **Futuristic Interaction Layer (v3)**: A live neural-network canvas in the hero, a research-questions console, pointer-reactive cards, and a scroll progress bar. All motion stops under `prefers-reduced-motion`, and the canvas pauses when off-screen.
 - **Responsive Layout**: Fluid layout optimized for desktops, tablets, and mobile devices.
 - **SEO & Social Share Ready**: Prepared with metadata tags for search engine discoverability and social previews (OpenGraph).
 
@@ -19,7 +20,9 @@ The project is built entirely with clean, semantic **HTML5**, **CSS3 Custom Prop
 introduce/
 ├── index.html        # Main HTML structure & Content
 ├── style.css         # Styling system & theme custom properties
-├── script.js         # Navigation, theme toggle, filtering & animations
+├── script.js         # Navigation, filtering & scroll reveal
+├── futuristic.css    # v3 look: dark neural theme, #45AF76, glow cards (loads after style.css)
+├── fx.js             # v3 motion: neural-network hero canvas, role typer, card spotlight/tilt, theme toggle
 └── README.md         # Deployment & usage manual
 ```
 

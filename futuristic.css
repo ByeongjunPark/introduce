@@ -277,6 +277,40 @@ html { scroll-padding-top: 96px; }
 .hero-meta .meta-item a { color: var(--text-secondary); }
 .hero-meta .meta-item a:hover { color: var(--primary-dark); }
 
+/* Profile column (left) */
+.hero-container.hero-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; }
+.hero-id { display: flex; align-items: center; gap: 22px; margin-bottom: 20px; }
+.hero-photo {
+    flex: none;
+    width: 112px;
+    height: 112px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid #fff;
+    box-shadow: 0 0 0 2px var(--brand), 0 0 0 8px rgba(69, 175, 118, 0.14), 0 18px 30px -18px rgba(13, 27, 42, 0.6);
+}
+.hero-id-text { min-width: 0; }
+.hero-id .badge { margin-bottom: 10px; }
+.hero-id .hero-title { font-size: clamp(2.3rem, 4.4vw, 3.8rem); margin-bottom: 8px; }
+.hero-id .hero-title::after { display: none; }
+.hero-id .hero-role { margin: 0; }
+.hero-content .hero-subtitle { margin-bottom: 18px; }
+.hero-edu { list-style: none; display: grid; gap: 8px; margin: 0 0 20px; padding: 0; }
+.hero-edu li { display: flex; gap: 10px; align-items: flex-start; font-size: 0.88rem; color: var(--text-secondary); }
+.hero-edu i { color: var(--primary-dark); margin-top: 3px; }
+.hero-edu strong { display: block; color: var(--text-primary); font-weight: 600; font-size: 0.95rem; }
+.hero-content .hero-stats { margin: 0 0 18px; }
+.hero-content .hero-meta { border-top: 0; padding-top: 0; gap: 8px; margin-bottom: 22px; }
+.hero-content .meta-item {
+    padding: 7px 14px;
+    border: 1px solid var(--border-color);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    font-size: 0.84rem;
+}
+.hero-content .meta-item i { color: var(--primary-dark); }
+.hero-content .hero-cta { margin-bottom: 0; }
+
 /* Research map card */
 .hero-map {
     position: relative;
@@ -642,17 +676,16 @@ body.views-on section:not(.hero-section) .section-container { padding-top: 112px
     .explore-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 1024px) {
-    /* Stack the hero and pull the spinning sphere up, right under the name */
+    /* Stack the hero: profile first, then the spinning sphere, then the rest */
     .hero-container.hero-split { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
     .hero-split .hero-content { display: contents; }
-    .hero-split .badge { order: 1; align-self: flex-start; }
-    .hero-split .hero-title { order: 2; }
-    .hero-split .hero-role { order: 3; }
-    .hero-split .hero-map { order: 4; width: 100%; max-width: 680px; margin: 6px 0 26px; }
-    .hero-split .hero-subtitle { order: 5; }
-    .hero-split .hero-stats { order: 6; }
+    .hero-split .hero-id { order: 1; }
+    .hero-split .hero-map { order: 2; width: 100%; max-width: 680px; margin: 4px auto 26px; }
+    .hero-split .hero-subtitle { order: 3; }
+    .hero-split .hero-edu { order: 4; }
+    .hero-split .hero-stats { order: 5; }
+    .hero-split .hero-meta { order: 6; }
     .hero-split .hero-cta { order: 7; }
-    .hero-split .hero-meta { order: 8; }
     .section-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; }
     .section-head { position: static; }
     .section-subtitle { max-width: 62ch; }
@@ -665,8 +698,10 @@ body.views-on section:not(.hero-section) .section-container { padding-top: 112px
     .hero-stat span { font-size: 0.72rem; }
     .navbar { top: 10px; }
     .mobile-nav { top: 78px; }
-    .hero-title { font-size: clamp(2.6rem, 12vw, 3.4rem); }
-    .hero-title::after { width: 84px; height: 5px; margin-top: 14px; }
+    .hero-id { gap: 16px; }
+    .hero-photo { width: 84px; height: 84px; }
+    .hero-id .hero-title { font-size: clamp(1.9rem, 8.6vw, 2.7rem); }
+    .hero-id .badge { font-size: 0.68rem; padding: 5px 10px 5px 8px; }
     .map-stage { height: min(92vw, 380px); }
     .map-qs { padding: 6px 6px 10px; }
     .map-q { font-size: 0.86rem; }

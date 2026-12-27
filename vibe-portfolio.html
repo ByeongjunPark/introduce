@@ -27,13 +27,18 @@
     <!-- Google Fonts & FontAwesome -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css?v=2.2">
+    <link rel="stylesheet" href="futuristic.css?v=3.0">
+    <meta name="theme-color" content="#070b14">
 </head>
-<body data-theme="light">
+<body data-theme="dark">
+    <script>try{if(localStorage.getItem('bjp-theme')==='light')document.body.setAttribute('data-theme','light');}catch(e){}</script>
+    <a class="skip-link" href="#projects">Skip to content</a>
+    <div class="scroll-progress" aria-hidden="true"></div>
     <!-- Navigation -->
     <nav class="navbar" id="navbar">
         <div class="nav-container">
@@ -51,6 +56,10 @@
                 <li><a href="vibe-portfolio.html" class="nav-link active"><i class="fa-solid fa-code"></i> Vibe Apps</a></li>
             </ul>
             <div class="nav-actions">
+                <button class="theme-toggle" id="theme-toggle" type="button" aria-pressed="true" aria-label="Switch to light theme">
+                    <i class="fa-solid fa-sun icon-sun" aria-hidden="true"></i>
+                    <i class="fa-solid fa-moon icon-moon" aria-hidden="true"></i>
+                </button>
                 <button class="mobile-menu-toggle" id="mobile-menu-toggle" aria-label="Toggle navigation menu">
                     <i class="fa-solid fa-bars"></i>
                 </button>
@@ -74,6 +83,7 @@
 
     <!-- Hero Section -->
     <section class="hero-section" id="hero">
+        <canvas class="neural-canvas" aria-hidden="true"></canvas>
         <div class="hero-bg-shapes">
             <div class="shape shape-1"></div>
             <div class="shape shape-2"></div>
@@ -396,5 +406,6 @@
 
     <!-- Script -->
     <script src="script.js?v=1.1"></script>
+    <script src="fx.js?v=3.0"></script>
 </body>
 </html>

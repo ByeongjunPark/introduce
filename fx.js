@@ -183,24 +183,64 @@
         var explore = document.createElement('div');
         explore.className = 'home-explore';
         explore.id = 'explore';
+        // bento tiles: every preview line is read from the section itself
+        var txt = function (root, sel) { var el = root && root.querySelector(sel); return el ? el.textContent.replace(/\s+/g, ' ').trim() : ''; };
+        var all = function (root, sel) { return root ? Array.prototype.map.call(root.querySelectorAll(sel), function (el) { return el.textContent.replace(/\s+/g, ' ').trim(); }).filter(Boolean) : []; };
+        var firstSentence = function (t) { var m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; };
+        var chips = function (list, cls) { return '<span class="b-chips">' + list.map(function (c) { return '<span class="b-chip ' + (cls || '') + '">' + esc(c) + '</span>'; }).join('') + '</span>'; };
+        var tile = function (o) {
+            return '<a class="home-tile bento ' + o.cls + '" href="' + o.href + '">' +
+                '<span class="b-glow" aria-hidden="true"></span>' +
+                '<span class="tile-top"><i class="fa-solid ' + o.icon + '" aria-hidden="true"></i>' +
+                '<span class="b-label">' + esc(o.label) + '</span>' +
+                '<span class="tile-num" aria-hidden="true">' + o.num + '</span></span>' +
+                (o.stat ? '<span class="b-stat"><b>' + esc(o.stat) + '</b><small>' + esc(o.statLabel || '') + '</small></span>' : '') +
+                (o.lead ? '<span class="b-lead">' + esc(o.lead) + '</span>' : '') +
+                (o.meta ? '<span class="b-meta">' + esc(o.meta) + '</span>' : '') +
+                (o.extra || '') +
+                '<span class="tile-go" aria-hidden="true"><i class="fa-solid ' + (o.ext ? 'fa-arrow-up-right-from-square' : 'fa-arrow-right') + '"></i></span></a>';
+        };
+        var byId = function (id) { return document.getElementById(id); };
+        var num = function (i) { return String(i).padStart(2, '0'); };
         var tilesHTML = groups.map(function (g, i) {
-            var first = g[0];
-            var h = first.querySelector('.section-title');
-            var sub = first.querySelector('.section-subtitle');
-            var n = g.reduce(function (sum, s) { return sum + (COUNT[s.id] ? COUNT[s.id](s) : 0); }, 0);
-            return '<a class="home-tile" href="#' + first.id + '">' +
-                '<span class="tile-top"><i class="fa-solid ' + (ICONS[first.id] || 'fa-circle') + '" aria-hidden="true"></i>' +
-                '<span class="tile-num" aria-hidden="true">' + String(i + 1).padStart(2, '0') + '</span></span>' +
-                '<strong>' + esc(groupLabel(g)) + '</strong>' +
-                '<span class="tile-sub">' + esc(sub ? sub.textContent.trim() : (h ? h.textContent.trim() : '')) + '</span>' +
-                (n ? '<span class="tile-count">' + n + ' entries</span>' : '') +
-                '<span class="tile-go" aria-hidden="true"><i class="fa-solid fa-arrow-right"></i></span></a>';
+            var first = g[0], id = first.id, label = groupLabel(g), n = i + 1;
+            if (id === 'about') {
+                return tile({ cls: 'b-about', href: '#about', icon: ICONS.about, label: label, num: num(n),
+                    lead: firstSentence(txt(first, '.about-academic-text p:not(.lead)')),
+                    extra: chips(all(first, '.interest-tag'), 'b-chip-green') });
+            }
+            if (id === 'skills') {
+                var plc = byId('leadership-plcs');
+                return tile({ cls: 'b-skills', href: '#skills', icon: ICONS.skills, label: label, num: num(n),
+                    stat: String(first.querySelectorAll('.skill-item-card').length + (plc ? plc.querySelectorAll('.leader-card').length : 0)), statLabel: 'skill areas & communities',
+                    extra: chips(all(first, '.skill-item-card h4').concat(all(plc, '.leader-card h4'))) });
+            }
+            if (id === 'publications') {
+                return tile({ cls: 'b-pubs', href: '#publications', icon: ICONS.publications, label: label, num: num(n),
+                    stat: String(first.querySelectorAll('.pub-item').length), statLabel: 'publications',
+                    lead: txt(first, '.pub-title'), meta: txt(first, '.pub-journal') });
+            }
+            if (id === 'experience') {
+                return tile({ cls: 'b-exp', href: '#experience', icon: ICONS.experience, label: label, num: num(n),
+                    stat: String(first.querySelectorAll('.timeline-item').length), statLabel: 'roles & initiatives',
+                    lead: txt(first, '.timeline-role'), meta: txt(first, '.timeline-date') });
+            }
+            if (id === 'awards') {
+                return tile({ cls: 'b-awards', href: '#awards', icon: ICONS.awards, label: label, num: num(n),
+                    stat: first.querySelectorAll('.award-item').length + ' + ' + first.querySelectorAll('.grant-card').length, statLabel: 'awards + grants',
+                    lead: txt(first, '.award-name'), meta: txt(first, '.award-giver') });
+            }
+            if (id === 'media') {
+                return tile({ cls: 'b-media', href: '#media', icon: ICONS.media, label: label, num: num(n),
+                    stat: String(first.querySelectorAll('.media-card').length), statLabel: 'coverages & talks',
+                    lead: txt(first, '.media-card h4'), meta: txt(first, '.media-source') });
+            }
+            return tile({ cls: '', href: '#' + id, icon: ICONS[id] || 'fa-circle', label: label, num: num(n), lead: txt(first, '.section-subtitle') });
         }).join('');
-        var appsCount = (document.querySelector('.map-stage') && (document.querySelector('.map-stage').getAttribute('data-apps') || '').split('|').filter(Boolean).length) || 0;
-        tilesHTML += '<a class="home-tile tile-vibe" href="vibe-portfolio.html"><span class="tile-top"><i class="fa-solid fa-code" aria-hidden="true"></i><span class="tile-num" aria-hidden="true">' + String(groups.length + 1).padStart(2, '0') + '</span></span>' +
-            '<strong>Vibe Apps</strong><span class="tile-sub">AI-Human Prototyped Solutions</span>' +
-            (appsCount ? '<span class="tile-count">' + appsCount + ' apps</span>' : '') +
-            '<span class="tile-go" aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square"></i></span></a>';
+        var appNames = ((document.querySelector('.map-stage') && document.querySelector('.map-stage').getAttribute('data-apps')) || '').split('|').filter(Boolean);
+        var marquee = appNames.length ? '<span class="b-marquee" aria-hidden="true"><span>' + appNames.map(function (a) { return '<i>' + esc(a) + '</i>'; }).join('') + appNames.map(function (a) { return '<i>' + esc(a) + '</i>'; }).join('') + '</span></span>' : '';
+        tilesHTML += tile({ cls: 'b-vibe tile-vibe', href: 'vibe-portfolio.html', icon: 'fa-code', label: 'Vibe Apps', num: num(groups.length + 1), ext: true,
+            stat: appNames.length ? String(appNames.length) : '', statLabel: 'AI-Human Prototyped Solutions', extra: marquee });
         explore.innerHTML = '<div class="section-container"><div class="explore-grid">' + tilesHTML + '</div></div>';
         heroSec.insertAdjacentElement('afterend', explore);
 

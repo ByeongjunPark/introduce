@@ -536,3 +536,6 @@ body .reveal-element.revealed { transform: none; }
     body .reveal-element { opacity: 1 !important; transform: none !important; }
     .section-title::after { width: 64px; }
 }
+
+/* Three research studies: let the last card span the row */
+.agenda-grid > .agenda-card-item:last-child:nth-child(odd) { grid-column: 1 / -1; }

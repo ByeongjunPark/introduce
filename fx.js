@@ -180,7 +180,7 @@
     }
 
     /* ---------------- Research map (hero) ----------------
-       Center: the site's core question (human agency). Topics: the page's own
+       Center: the research core named in data-center. Topics: the page's own
        "Primary Research Interests" tags. Signals flow from topics to the center. */
     var mapCanvas = document.querySelector('.map-canvas');
     if (mapCanvas && mapCanvas.getContext) {
@@ -195,7 +195,7 @@
         var layout = function () {
             M.resize();
             var W = M.W, H = M.H, rx = W * 0.36, ry = H * 0.34;
-            center = { x: W / 2, y: H / 2, hx: W / 2, hy: H / 2, label: 'Human Agency', center: true, r: 9 };
+            center = { x: W / 2, y: H / 2, hx: W / 2, hy: H / 2, label: stage.getAttribute('data-center') || 'Cognitive Residue', center: true, r: 9 };
             topics = topicLabels.map(function (label, i) {
                 var a = (i / topicLabels.length) * Math.PI * 2 - Math.PI / 2 + 0.25;
                 var hx = W / 2 + Math.cos(a) * rx, hy = H / 2 + Math.sin(a) * ry;

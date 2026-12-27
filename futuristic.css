@@ -867,7 +867,7 @@ body.views-on .section-subtitle { max-width: 70ch; }
     border: 4px solid #fff;
     box-shadow: 0 0 0 2px var(--brand), 0 0 0 8px rgba(69, 175, 118, 0.14), 0 18px 30px -18px rgba(13, 27, 42, 0.6);
 }
-.hero-profile .badge { margin: 0; }
+.hero-profile .badge { margin: 0; max-width: 100%; white-space: nowrap; font-size: 0.64rem; letter-spacing: 0.06em; padding: 5px 10px 5px 8px; gap: 7px; }
 .hero-profile .hero-title {
     font-size: clamp(1.05rem, 2.3vw, 2.1rem);
     line-height: 1.05;

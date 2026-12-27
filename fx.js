@@ -292,10 +292,21 @@
         var state = { ctx: ctx, W: 1, H: 1 };
         state.resize = function () {
             var r = box.getBoundingClientRect();
+            state.bw = box.clientWidth; state.bh = box.clientHeight;
             var dpr = Math.min(window.devicePixelRatio || 1, 2);
             state.W = Math.max(1, r.width); state.H = Math.max(1, r.height);
             canvas.width = Math.round(state.W * dpr); canvas.height = Math.round(state.H * dpr);
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        };
+        // Re-measure whenever the box changes size (the page may load inside a frame
+        // that is still hidden or zero-sized, which left the canvas at 1x1 px).
+        state.changed = function () { return box.clientWidth !== state.bw || box.clientHeight !== state.bh; };
+        state.watch = function (cb) {
+            if ('ResizeObserver' in window) {
+                var ro = new ResizeObserver(function () { if (state.changed()) { state.resize(); cb(); } });
+                ro.observe(box);
+            }
+            window.addEventListener('load', function () { state.resize(); cb(); });
         };
         return state;
     }
@@ -349,7 +360,7 @@
         });
 
         var rotY = 0.6, rotX = -0.28, velY = reduced ? 0 : 0.003, velX = 0;
-        var AUTO = 0.003, intro = reduced ? 1 : 0, hover = null, projected = [];
+        var AUTO = 0.003, intro = reduced ? 1 : 0, introStarted = false, hover = null, projected = [];
         var dragging = false, moved = 0, lastX = 0, lastY = 0, lastT = 0;
 
         var rr = function (x, y, w, h, r) {
@@ -372,11 +383,13 @@
         };
 
         var drawSphere = function (dt) {
+            if (S.changed()) S.resize();
             var W = S.W, H = S.H, cx = W / 2, cy = H / 2;
             var R = Math.min(W, H) * (W < 480 ? 0.36 : 0.38);
             ctx.clearRect(0, 0, W, H);
 
             if (dt) {
+                if (!introStarted) { introStarted = true; intro = reduced ? 1 : 0; }
                 if (intro < 1) intro = Math.min(1, intro + dt / 1300);
                 if (!dragging) {
                     var target = reduced ? 0 : AUTO;
@@ -387,7 +400,8 @@
                     rotX += (-0.28 - rotX) * 0.01;
                 }
             }
-            var e = 1 - Math.pow(1 - intro, 3);                 // ease-out for the opening "burst"
+            // ease-out for the opening burst; a still frame (no animation running yet) shows the whole sphere
+            var e = introStarted ? 1 - Math.pow(1 - intro, 3) : 1;
             var spin = rotY + (1 - e) * 2.4;
             var cyR = Math.cos(spin), syR = Math.sin(spin), cxR = Math.cos(rotX), sxR = Math.sin(rotX);
             var scale = 0.25 + 0.75 * e;
@@ -523,6 +537,7 @@
         var loop = runLoop(stage, drawSphere);
         drawSphere(0);
         loop.start();
+        S.watch(function () { drawSphere(0); loop.start(); });
         var sphereResize = 0;
         window.addEventListener('resize', function () { clearTimeout(sphereResize); sphereResize = setTimeout(function () { S.resize(); drawSphere(0); }, 150); });
     }
@@ -542,6 +557,7 @@
         };
         var LINK = 130;
         var drawNet = function (dt) {
+            if (N.changed()) build();
             var W = N.W, H = N.H, i, j, a, b, dx, dy, d2;
             nctx.clearRect(0, 0, W, H);
             for (i = 0; i < nodes.length; i++) {
@@ -572,6 +588,7 @@
         drawNet(0);
         var netLoop = runLoop(hero, drawNet);
         netLoop.start();
+        N.watch(function () { build(); drawNet(0); netLoop.start(); });
         var netResize = 0;
         window.addEventListener('resize', function () { clearTimeout(netResize); netResize = setTimeout(function () { build(); drawNet(0); }, 150); });
         if (finePointer) {

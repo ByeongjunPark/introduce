@@ -1105,3 +1105,77 @@ body.views-on .section-subtitle { max-width: 70ch; }
     .b-marquee > span { animation: none; flex-wrap: wrap; white-space: normal; }
     .b-marquee { -webkit-mask-image: none; mask-image: none; }
 }
+
+/* ==========================================================================
+   FADING SIMULATOR (v7): replaces the sphere in the hero
+   ========================================================================== */
+.fade-canvas { cursor: default; }
+.fade-phase {
+    position: absolute;
+    left: 14px;
+    top: 12px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--border-color);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    color: var(--text-primary);
+    pointer-events: none;
+}
+.fade-core {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translate(-50%, 8px);
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: var(--text-primary);
+    color: #fff;
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 0.9rem;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+    pointer-events: none;
+}
+.fade-core.on { opacity: 1; transform: translate(-50%, 0); }
+.fade-controls {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-top: 1px solid var(--border-color);
+    font-size: 0.85rem;
+}
+.fade-controls label { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+.fade-controls output { font-family: var(--font-mono); font-size: 0.82rem; color: #0b5a70; min-width: 4ch; text-align: right; }
+#ai-support {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 28px;
+    accent-color: #0e7490;
+    cursor: pointer;
+}
+.fade-play {
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    border: 1px solid var(--border-color);
+    background: var(--bg-secondary);
+    color: var(--text-primary);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+.fade-play:hover { border-color: var(--brand); background: var(--brand-soft); }
+.lg-dep { background: #8592a6; }
+.lg-app { border-radius: 3px !important; background: #fff !important; border: 2px solid #0e7490; box-sizing: border-box; }
+@media (max-width: 640px) {
+    .fade-phase { left: 8px; top: 8px; font-size: 0.64rem; padding: 4px 8px; }
+    .fade-core { font-size: 0.74rem; padding: 5px 10px; bottom: 8px; }
+    .fade-controls { gap: 8px; padding: 8px 10px; font-size: 0.74rem; }
+    .fade-play { width: 32px; height: 32px; }
+}

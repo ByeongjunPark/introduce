@@ -1,6 +1,6 @@
 /* ==========================================================================
    FUTURISTIC LAYER: interactions (v4, light)
-   Spinning research universe in the hero, role typer, stat counters, scroll progress,
+   Fading simulator in the hero, role typer, stat counters, scroll progress,
    card spotlight + tilt, magnetic buttons, staggered reveal, and a faint
    neural canvas on pages without a map. No external libraries.
    Everything honors prefers-reduced-motion and pauses when off-screen.
@@ -371,215 +371,176 @@
         return { start: start, isRunning: function () { return running; } };
     }
 
-    /* ---------------- Research universe (hero): a 3D sphere you can spin ----------------
-       Points: the page's own research-interest tags (green) and the vibe apps listed in
-       data-apps (cyan), spread evenly on a sphere around the core question (data-center).
-       It turns slowly on its own; drag (or swipe sideways on a phone) to spin it.
-       Tap a research point to jump to the agenda, an app point to open the Vibe Apps page. */
-    var mapCanvas = document.querySelector('.map-canvas');
+    /* ---------------- Fading simulator (hero) ----------------
+       A concept illustration of the research, not data: an AI scaffold (cyan)
+       surrounds a learner's network. As AI support is withdrawn, the scaffold
+       fades; what the learner internalized stays lit (cognitive residue), what
+       depended on AI dims. The slider drives it; it also plays on its own. */
+    var mapCanvas = document.querySelector('.fade-canvas');
     if (mapCanvas && mapCanvas.getContext) {
         var stage = mapCanvas.parentElement;
         var S = setupCanvas(mapCanvas, stage);
         var ctx = S.ctx;
-        var tags = Array.prototype.slice.call(document.querySelectorAll('.interest-tag'));
-        var research = tags.map(function (t) { return t.textContent.trim(); }).filter(Boolean);
-        var apps = (stage.getAttribute('data-apps') || '').split('|').filter(Boolean);
-        var appsHref = stage.getAttribute('data-apps-href') || 'vibe-portfolio.html';
-        var coreLabel = stage.getAttribute('data-center') || 'Cognitive Residue';
+        var slider = document.getElementById('ai-support');
+        var out = document.getElementById('ai-support-out');
+        var playBtn = document.getElementById('fade-play');
+        var phaseEl = stage.querySelector('.fade-phase');
+        var coreEl = stage.querySelector('.fade-core');
 
-        // interleave so research points spread across the globe
-        var items = [], ri = 0, ai = 0, step = Math.max(1, Math.round(apps.length / Math.max(1, research.length)));
-        while (ri < research.length || ai < apps.length) {
-            if (ri < research.length) items.push({ label: research[ri], kind: 'r', tagIndex: ri++ });
-            for (var k = 0; k < step && ai < apps.length; k++) items.push({ label: apps[ai++], kind: 'a' });
+        // deterministic pseudo-random so the picture is the same on every visit
+        var seed = 7;
+        var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
+
+        var learner = [], scaffold = [], lLinks = [], sLinks = [];
+        var LN = 30, SN = 34;
+        for (var i = 0; i < LN; i++) {
+            var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.5;
+            learner.push({ ux: Math.cos(a) * r, uy: Math.sin(a) * r * 0.85, kept: rnd() < 0.62, ph: rnd() * 6.28, r: 3 + rnd() * 2.6 });
         }
-        var N = items.length, GOLD = Math.PI * (3 - Math.sqrt(5));
-        items.forEach(function (it, i) {
-            var y = 1 - (i / Math.max(1, N - 1)) * 2, r = Math.sqrt(1 - y * y), th = GOLD * i;
-            it.x = Math.cos(th) * r; it.y = y * 0.92; it.z = Math.sin(th) * r;
+        for (i = 0; i < SN; i++) {
+            var t = (i / SN) * Math.PI * 2 + rnd() * 0.12, ring = 0.72 + rnd() * 0.2;
+            scaffold.push({ ux: Math.cos(t) * ring, uy: Math.sin(t) * ring * 0.85, fade: (i * 0.618034) % 1, ph: rnd() * 6.28 });
+        }
+        for (i = 0; i < LN; i++) for (var j = i + 1; j < LN; j++) {
+            var dx = learner[i].ux - learner[j].ux, dy = learner[i].uy - learner[j].uy;
+            if (dx * dx + dy * dy < 0.07) lLinks.push([i, j]);
+        }
+        scaffold.forEach(function (s, si) {
+            var best = [], k;
+            for (k = 0; k < LN; k++) {
+                var ddx = s.ux - learner[k].ux, ddy = s.uy - learner[k].uy;
+                best.push({ k: k, d: ddx * ddx + ddy * ddy });
+            }
+            best.sort(function (p, q) { return p.d - q.d; });
+            sLinks.push([si, best[0].k]); sLinks.push([si, best[1].k]);
+            sLinks.push([si, (si + 1) % SN, true]);
         });
 
-        var rotY = 0.6, rotX = -0.28, velY = reduced ? 0 : 0.003, velX = 0;
-        var AUTO = 0.003, intro = reduced ? 1 : 0, introStarted = false, hover = null, projected = [];
-        var dragging = false, moved = 0, lastX = 0, lastY = 0, lastT = 0;
+        var support = 1, target = 1, auto = !reduced, dir = -1, hold = 1800, t0 = 0, pulses = [];
+        var clamp01 = function (v) { return Math.max(0, Math.min(1, v)); };
+        var smooth = function (e0, e1, x) { var u = clamp01((x - e0) / (e1 - e0)); return u * u * (3 - 2 * u); };
 
-        var rr = function (x, y, w, h, r) {
-            ctx.beginPath();
-            if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h);
-        };
-        var label = function (p, text, style) {
-            ctx.font = style.font;
-            var w = ctx.measureText(text).width + style.pad * 2, h = style.h;
-            var x = Math.max(4, Math.min(S.W - w - 4, p.sx - w / 2));
-            var y = p.sy + style.dy;
-            if (y + h > S.H - 4) y = p.sy - h - style.dy;
-            ctx.globalAlpha = style.alpha;
-            rr(x, y, w, h, h / 2);
-            ctx.fillStyle = style.bg; ctx.fill();
-            if (style.border) { ctx.lineWidth = 1; ctx.strokeStyle = style.border; ctx.stroke(); }
-            ctx.fillStyle = style.ink; ctx.textBaseline = 'middle';
-            ctx.fillText(text, x + style.pad, y + h / 2 + 0.5);
-            ctx.globalAlpha = 1;
+        var setUI = function () {
+            var pct = Math.round(support * 100);
+            if (out) out.textContent = pct + '%';
+            if (slider && document.activeElement !== slider) slider.value = pct;
+            if (phaseEl) phaseEl.textContent = support > 0.66 ? 'S1 · With AI' : (support > 0.2 ? 'S2 · Fading AI support' : 'S2 · Without AI');
+            if (coreEl) coreEl.classList.toggle('on', support < 0.22);
         };
 
-        var drawSphere = function (dt) {
+        var draw = function (dt) {
             if (S.changed()) S.resize();
-            var W = S.W, H = S.H, cx = W / 2, cy = H / 2;
-            var R = Math.min(W, H) * (W < 480 ? 0.36 : 0.38);
+            var W = S.W, H = S.H, cx = W / 2, cy = H / 2 - 4, R = Math.min(W * 0.46, H * 0.5);
+            t0 += dt;
+            // auto play: glide down, hold, glide up, hold
+            if (dt && auto) {
+                if (hold > 0) hold -= dt;
+                else {
+                    target += dir * dt / 5200;
+                    if (target <= 0) { target = 0; dir = 1; hold = 2600; }
+                    if (target >= 1) { target = 1; dir = -1; hold = 1800; }
+                }
+            }
+            support += (target - support) * (dt ? Math.min(1, dt / 160) : 1);
+            setUI();
             ctx.clearRect(0, 0, W, H);
 
-            if (dt) {
-                if (!introStarted) { introStarted = true; intro = reduced ? 1 : 0; }
-                if (intro < 1) intro = Math.min(1, intro + dt / 1300);
-                if (!dragging) {
-                    var target = reduced ? 0 : AUTO;
-                    velY += (target - velY) * 0.02;
-                    velX *= 0.94;
-                    rotY += velY * dt / 16;
-                    rotX += velX * dt / 16;
-                    rotX += (-0.28 - rotX) * 0.01;
-                }
-            }
-            // ease-out for the opening burst; a still frame (no animation running yet) shows the whole sphere
-            var e = introStarted ? 1 - Math.pow(1 - intro, 3) : 1;
-            var spin = rotY + (1 - e) * 2.4;
-            var cyR = Math.cos(spin), syR = Math.sin(spin), cxR = Math.cos(rotX), sxR = Math.sin(rotX);
-            var scale = 0.25 + 0.75 * e;
+            var wob = reduced ? 0 : 1;
+            var P = function (n, amp) {
+                return { x: cx + (n.ux + Math.sin(t0 * 0.0008 + n.ph) * 0.012 * amp * wob) * R * 1.9, y: cy + (n.uy + Math.cos(t0 * 0.0007 + n.ph) * 0.012 * amp * wob) * R * 1.9 };
+            };
+            var lp = learner.map(function (n) { return P(n, 1); });
+            var sp = scaffold.map(function (n) { return P(n, 1.6); });
+            var sAlpha = scaffold.map(function (n) { return smooth(n.fade * 0.85, n.fade * 0.85 + 0.15, support); });
+            var lBright = learner.map(function (n) { return n.kept ? 1 : 0.18 + 0.82 * smooth(0.05, 0.6, support); });
 
-            // orbit rings (equator + two tilted) for the globe silhouette
-            ctx.lineWidth = 1;
-            [[0, 'rgba(69,175,118,0.28)'], [1.05, 'rgba(56,189,248,0.18)'], [-1.05, 'rgba(13,27,42,0.10)']].forEach(function (ring) {
+            // scaffold shell
+            sLinks.forEach(function (lk) {
+                var al = sAlpha[lk[0]];
+                if (al <= 0.01) return;
+                var b = lk[2] ? sp[lk[1]] : lp[lk[1]], a2 = sp[lk[0]];
+                ctx.strokeStyle = lk[2] ? 'rgba(14,116,144,' + (0.28 * al).toFixed(3) + ')' : 'rgba(56,189,248,' + (0.3 * al).toFixed(3) + ')';
+                ctx.lineWidth = lk[2] ? 1.4 : 1;
+                ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+                if (!lk[2] && dt && !reduced && Math.random() < 0.004 * al) pulses.push({ a: a2, bi: lk[1], t: 0, ai: true });
+            });
+            // learner links
+            lLinks.forEach(function (lk) {
+                var b1 = lBright[lk[0]], b2 = lBright[lk[1]], both = learner[lk[0]].kept && learner[lk[1]].kept;
+                var al = Math.min(b1, b2) * (both ? 0.5 : 0.3);
+                ctx.strokeStyle = both ? 'rgba(31,122,77,' + al.toFixed(3) + ')' : 'rgba(95,110,130,' + al.toFixed(3) + ')';
+                ctx.lineWidth = both ? 1.4 : 1;
+                ctx.beginPath(); ctx.moveTo(lp[lk[0]].x, lp[lk[0]].y); ctx.lineTo(lp[lk[1]].x, lp[lk[1]].y); ctx.stroke();
+                if (both && dt && !reduced && Math.random() < 0.0035 * (1.2 - support)) pulses.push({ a: lp[lk[0]], bi: lk[1], t: 0, ai: false });
+            });
+            // pulses: AI feedback flowing in while support is high, the learner's own activity once it fades
+            for (var pi = pulses.length - 1; pi >= 0; pi--) {
+                var pu = pulses[pi];
+                pu.t += dt * 0.0014;
+                if (pu.t >= 1) { pulses.splice(pi, 1); continue; }
+                var bpt = lp[pu.bi];
+                ctx.fillStyle = pu.ai ? 'rgba(56,189,248,0.95)' : 'rgba(69,175,118,0.95)';
+                ctx.beginPath(); ctx.arc(pu.a.x + (bpt.x - pu.a.x) * pu.t, pu.a.y + (bpt.y - pu.a.y) * pu.t, 2.4, 0, 6.283); ctx.fill();
+            }
+            // residue glow when support is low
+            var res = 1 - smooth(0.05, 0.45, support);
+            if (res > 0.01) {
+                var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.95);
+                g.addColorStop(0, 'rgba(69,175,118,' + (0.22 * res).toFixed(3) + ')');
+                g.addColorStop(1, 'rgba(69,175,118,0)');
+                ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+            }
+            // scaffold nodes (hollow squares read as "support structure")
+            scaffold.forEach(function (n, k) {
+                var al = sAlpha[k];
+                if (al <= 0.01) return;
+                var q = sp[k], sz = 7;
+                ctx.globalAlpha = al;
+                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0e7490'; ctx.lineWidth = 1.6;
                 ctx.beginPath();
-                for (var a = 0; a <= 64; a++) {
-                    var t = (a / 64) * Math.PI * 2;
-                    var x = Math.cos(t), y = 0, z = Math.sin(t);
-                    var ty = y * Math.cos(ring[0]) - x * Math.sin(ring[0]), tx = x * Math.cos(ring[0]) + y * Math.sin(ring[0]);
-                    x = tx; y = ty;
-                    var x1 = x * cyR + z * syR, z1 = -x * syR + z * cyR;
-                    var y1 = y * cxR - z1 * sxR, z2 = y * sxR + z1 * cxR;
-                    var f = 2.6 / (2.6 - z2 * 0.6);
-                    var px = cx + x1 * R * f * scale, py = cy + y1 * R * f * scale;
-                    a ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
-                }
-                ctx.strokeStyle = ring[1]; ctx.stroke();
-            });
-
-            // project points
-            projected = items.map(function (it) {
-                var x1 = it.x * cyR + it.z * syR, z1 = -it.x * syR + it.z * cyR;
-                var y1 = it.y * cxR - z1 * sxR, z2 = it.y * sxR + z1 * cxR;
-                var f = 2.6 / (2.6 - z2 * 0.6);
-                return { it: it, sx: cx + x1 * R * f * scale, sy: cy + y1 * R * f * scale, z: z2, f: f };
-            }).sort(function (a, b) { return a.z - b.z; });
-
-            // spokes to the core
-            projected.forEach(function (p) {
-                var front = (p.z + 1) / 2, on = hover === p.it;
-                ctx.strokeStyle = p.it.kind === 'r'
-                    ? 'rgba(69,175,118,' + (on ? 0.9 : 0.08 + front * 0.32).toFixed(3) + ')'
-                    : 'rgba(14,116,144,' + (on ? 0.8 : 0.04 + front * 0.18).toFixed(3) + ')';
-                ctx.lineWidth = on ? 2 : 1;
-                ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(p.sx, p.sy); ctx.stroke();
-            });
-
-            // core
-            var pulse = reduced ? 0.4 : ((performance.now() * 0.0006) % 1);
-            ctx.strokeStyle = 'rgba(69,175,118,' + (0.45 * (1 - pulse)).toFixed(2) + ')';
-            ctx.lineWidth = 2;
-            ctx.beginPath(); ctx.arc(cx, cy, 14 + pulse * 30, 0, 6.283); ctx.stroke();
-            var g = ctx.createRadialGradient(cx - 4, cy - 4, 1, cx, cy, 14);
-            g.addColorStop(0, '#9be3bb'); g.addColorStop(1, '#45AF76');
-            ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, 11, 0, 6.283); ctx.fill();
-
-            // points + labels, back to front
-            projected.forEach(function (p) {
-                var front = (p.z + 1) / 2, on = hover === p.it, isR = p.it.kind === 'r';
-                var r = (isR ? 6 : 4) * p.f * (on ? 1.35 : 1);
-                ctx.globalAlpha = 0.25 + front * 0.75;
-                ctx.fillStyle = isR ? '#45AF76' : '#0e7490';
-                ctx.beginPath(); ctx.arc(p.sx, p.sy, r, 0, 6.283); ctx.fill();
-                ctx.fillStyle = '#fff';
-                ctx.beginPath(); ctx.arc(p.sx, p.sy, r * 0.42, 0, 6.283); ctx.fill();
+                if (ctx.roundRect) ctx.roundRect(q.x - sz / 2, q.y - sz / 2, sz, sz, 2); else ctx.rect(q.x - sz / 2, q.y - sz / 2, sz, sz);
+                ctx.fill(); ctx.stroke();
                 ctx.globalAlpha = 1;
-                var showLabel = on || (isR && p.z > -0.15) || (!isR && p.z > 0.55);
-                if (showLabel && e > 0.85) {
-                    var a = on ? 1 : Math.min(1, (p.z + (isR ? 0.15 : -0.55)) * 3);
-                    label(p, p.it.label, isR
-                        ? { font: '600 12px Inter, system-ui, sans-serif', pad: 9, h: 24, dy: 9, alpha: a, bg: on ? '#e7f5ed' : 'rgba(255,255,255,0.94)', border: on ? 'rgba(69,175,118,0.9)' : 'rgba(69,175,118,0.45)', ink: '#185e3b' }
-                        : { font: '500 11px Inter, system-ui, sans-serif', pad: 7, h: 20, dy: 7, alpha: a * 0.95, bg: on ? '#e6f4f8' : 'rgba(255,255,255,0.86)', border: on ? 'rgba(14,116,144,0.8)' : 'rgba(13,27,42,0.10)', ink: '#0b5a70' });
+            });
+            // learner nodes
+            learner.forEach(function (n, k) {
+                var q = lp[k], b = lBright[k];
+                if (n.kept) {
+                    ctx.fillStyle = 'rgba(69,175,118,' + (0.35 + 0.65 * b).toFixed(3) + ')';
+                    ctx.beginPath(); ctx.arc(q.x, q.y, n.r + res * 1.4, 0, 6.283); ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath(); ctx.arc(q.x, q.y, (n.r + res * 1.4) * 0.38, 0, 6.283); ctx.fill();
+                } else {
+                    ctx.fillStyle = 'rgba(95,110,130,' + (0.2 + 0.6 * b).toFixed(3) + ')';
+                    ctx.beginPath(); ctx.arc(q.x, q.y, n.r * (0.7 + 0.3 * b), 0, 6.283); ctx.fill();
                 }
             });
-            // core label on top
-            label({ sx: cx, sy: cy }, coreLabel, { font: '700 13px Inter, system-ui, sans-serif', pad: 11, h: 28, dy: 18, alpha: 1, bg: '#0d1b2a', border: null, ink: '#ffffff' });
         };
-
-        var pick = function (x, y) {
-            var best = null, bd = 22 * 22;
-            for (var i = projected.length - 1; i >= 0; i--) {
-                var p = projected[i];
-                if (p.z < -0.2) continue;
-                var dx = p.sx - x, dy = p.sy - y, d = dx * dx + dy * dy;
-                if (d < bd) { bd = d; best = p.it; }
-            }
-            return best;
-        };
-        var localXY = function (e) { var r = mapCanvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-        var setHover = function (it) {
-            if (hover === it) return;
-            hover = it;
-            mapCanvas.classList.toggle('is-hover', !!it);
-            tags.forEach(function (t, i) { t.classList.toggle('is-lit', !!it && it.kind === 'r' && it.tagIndex === i); });
-            if (!loop.isRunning()) drawSphere(0);
-        };
-
-        mapCanvas.addEventListener('pointerdown', function (e) {
-            dragging = true; moved = 0;
-            lastX = e.clientX; lastY = e.clientY; lastT = performance.now();
-            velY = 0; velX = 0;
-            mapCanvas.classList.add('is-dragging');
-            if (e.pointerType === 'mouse' && mapCanvas.setPointerCapture) mapCanvas.setPointerCapture(e.pointerId);
-        });
-        mapCanvas.addEventListener('pointermove', function (e) {
-            var p = localXY(e);
-            if (dragging) {
-                var now = performance.now(), dtm = Math.max(8, now - lastT);
-                var dx = e.clientX - lastX, dy = e.clientY - lastY;
-                moved += Math.abs(dx) + Math.abs(dy);
-                rotY += dx * 0.008;
-                if (e.pointerType === 'mouse') rotX = Math.max(-1.1, Math.min(1.1, rotX + dy * 0.006));
-                velY = (dx * 0.008) * 16 / dtm;
-                velX = e.pointerType === 'mouse' ? (dy * 0.006) * 16 / dtm : 0;
-                lastX = e.clientX; lastY = e.clientY; lastT = now;
-                if (!loop.isRunning()) drawSphere(0);
-                return;
-            }
-            if (e.pointerType === 'mouse') setHover(pick(p.x, p.y));
-        });
-        var endDrag = function (e) {
-            if (!dragging) return;
-            dragging = false;
-            mapCanvas.classList.remove('is-dragging');
-            velY = Math.max(-0.08, Math.min(0.08, velY));
-            velX = Math.max(-0.05, Math.min(0.05, velX));
-            if (e && e.type === 'pointerup' && moved < 6) {
-                var p = localXY(e), it = pick(p.x, p.y);
-                if (it) {
-                    if (it.kind === 'a') window.location.href = appsHref + '#projects';
-                    else { location.hash = 'research-agenda'; }
-                }
-            }
-        };
-        mapCanvas.addEventListener('pointerup', endDrag);
-        mapCanvas.addEventListener('pointercancel', function () { dragging = false; mapCanvas.classList.remove('is-dragging'); });
-        mapCanvas.addEventListener('pointerleave', function () { if (!dragging) setHover(null); });
 
         S.resize();
-        var loop = runLoop(stage, drawSphere);
-        drawSphere(0);
+        var loop = runLoop(stage, draw);
+        draw(0);
         loop.start();
-        S.watch(function () { drawSphere(0); loop.start(); });
-        var sphereResize = 0;
-        window.addEventListener('resize', function () { clearTimeout(sphereResize); sphereResize = setTimeout(function () { S.resize(); drawSphere(0); }, 150); });
+        S.watch(function () { draw(0); loop.start(); });
+
+        var pause = function (yes) {
+            auto = !yes;
+            if (playBtn) {
+                playBtn.setAttribute('aria-pressed', auto ? 'true' : 'false');
+                playBtn.setAttribute('aria-label', auto ? 'Pause the animation' : 'Play the animation');
+                playBtn.innerHTML = '<i class="fa-solid ' + (auto ? 'fa-pause' : 'fa-play') + '" aria-hidden="true"></i>';
+            }
+            if (auto) { dir = target > 0.5 ? -1 : 1; hold = 0; }
+        };
+        if (reduced) pause(true);
+        if (slider) {
+            slider.addEventListener('input', function () {
+                pause(true);
+                target = slider.value / 100;
+                if (!loop.isRunning()) { support = target; draw(0); }
+            });
+        }
+        if (playBtn) playBtn.addEventListener('click', function () { pause(auto); if (auto) loop.start(); });
     }
 
     /* ---------------- Faint neural canvas (pages without a map) ---------------- */

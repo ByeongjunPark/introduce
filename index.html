@@ -32,7 +32,7 @@
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css?v=2.2">
-    <link rel="stylesheet" href="futuristic.css?v=6.2">
+    <link rel="stylesheet" href="futuristic.css?v=7.0">
     <meta name="theme-color" content="#f6f8f7">
 </head>
 <body data-theme="light">
@@ -107,12 +107,20 @@
                     </div>
                 </div>
             </div>
-            <aside class="hero-map fade-in" aria-label="Current research studies">
-                <div class="map-head" aria-hidden="true"><span class="map-dot"></span>research_universe<span class="map-hint">Drag to spin</span></div>
-                <div class="map-stage" data-center="Cognitive Residue" data-apps="Cyclical Modular LMS|Criminal Procedure Simulation|Time-Attack Vocabulary|Eco-Challenge|Financial Quest|GRE Writing Workbench|Second Brain|PD Certificate Portal|Multi-Clone Web App|Docs to Sheets Migrator|Recycling Points Portal|AI Ethics Chatbot|CBIL Design Assistant|EdTech Taxonomy Curator|Metacognition AI System" data-apps-href="vibe-portfolio.html">
-                    <canvas class="map-canvas" aria-hidden="true"></canvas>
+            <aside class="hero-map fade-in" aria-label="Fading of AI support and cognitive residue">
+                <div class="map-head"><span class="map-dot" aria-hidden="true"></span><span aria-hidden="true">fading_simulator</span><span class="map-hint">Concept illustration</span></div>
+                <div class="map-stage fade-stage" data-center="Cognitive Residue" data-apps="Cyclical Modular LMS|Criminal Procedure Simulation|Time-Attack Vocabulary|Eco-Challenge|Financial Quest|GRE Writing Workbench|Second Brain|PD Certificate Portal|Multi-Clone Web App|Docs to Sheets Migrator|Recycling Points Portal|AI Ethics Chatbot|CBIL Design Assistant|EdTech Taxonomy Curator|Metacognition AI System" data-apps-href="vibe-portfolio.html">
+                    <canvas class="map-canvas fade-canvas" role="img" aria-label="Concept illustration: as AI support is withdrawn, the AI scaffold fades and the capabilities a learner has internalized remain as cognitive residue, while those that depended on AI dim."></canvas>
+                    <span class="fade-phase" aria-hidden="true">S1 · With AI</span>
+                    <span class="fade-core" aria-hidden="true">Cognitive Residue</span>
                 </div>
-                <div class="map-legend" aria-hidden="true"><span><i class="lg-research"></i>Research</span><span><i class="lg-app"></i>Vibe apps</span><span><i class="lg-core"></i>Core question</span></div>
+                <div class="fade-controls">
+                    <label for="ai-support">AI support</label>
+                    <input type="range" id="ai-support" min="0" max="100" value="100" step="1">
+                    <output for="ai-support" id="ai-support-out">100%</output>
+                    <button type="button" class="fade-play" id="fade-play" aria-pressed="true" aria-label="Pause the animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
+                </div>
+                <div class="map-legend" aria-hidden="true"><span><i class="lg-app"></i>AI scaffold</span><span><i class="lg-research"></i>Internalized</span><span><i class="lg-dep"></i>Dependent on AI</span></div>
                 <div class="map-qs">
                     <a class="map-q" href="#research-agenda"><em>S1</em><span>AI Feedback Literacy &amp; AI as a Cognitive Tool</span></a>
                     <a class="map-q" href="#research-agenda"><em>S2</em><span>Cognitive Residue &amp; the Fading of AI Support</span></a>
@@ -1073,6 +1081,6 @@
 
     <!-- Script -->
     <script src="script.js?v=1.1"></script>
-    <script src="fx.js?v=6.0"></script>
+    <script src="fx.js?v=7.0"></script>
 </body>
 </html>

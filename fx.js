@@ -405,7 +405,7 @@
                 m.setAttribute('id', 'traj-arrow-' + k);
                 m.setAttribute('viewBox', '0 0 10 10');
                 m.setAttribute('refX', '9'); m.setAttribute('refY', '5');
-                m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7');
+                m.setAttribute('markerUnits', 'userSpaceOnUse'); m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7');
                 m.setAttribute('orient', 'auto-start-reverse');
                 var tri = document.createElementNS(svgNS, 'path');
                 tri.setAttribute('d', 'M0,0 L10,5 L0,10 z');
@@ -432,6 +432,13 @@
                         var bx = Math.min(A.l, B.l) - 22;
                         d = 'M' + (A.l - gap) + ' ' + A.cy + ' C' + bx + ' ' + A.cy + ' ' + bx + ' ' + B.cy + ' ' + (B.l - gap) + ' ' + B.cy;
                     }
+                } else if (Math.abs(B.cx - A.cx) > 1.6 * (A.r - A.l + 40)) {
+                    // spans more than one column: run along the bottom channel so it never passes behind other cards
+                    var listBox = trajStage.querySelector('.traj-list').getBoundingClientRect();
+                    var yb = listBox.bottom - s0.top + 14;
+                    var ra = B.cx > A.cx, xa = ra ? A.r + gap : A.l - gap, xb = ra ? B.l - gap : B.r + gap, k = ra ? 18 : -18;
+                    d = 'M' + xa + ' ' + A.cy + ' C' + (xa + k) + ' ' + A.cy + ' ' + (xa + k) + ' ' + yb + ' ' + (xa + 2 * k) + ' ' + yb +
+                        ' L' + (xb - 2 * k) + ' ' + yb + ' C' + (xb - k) + ' ' + yb + ' ' + (xb - k) + ' ' + B.cy + ' ' + xb + ' ' + B.cy;
                 } else {
                     var right = B.cx > A.cx;
                     var x1 = right ? A.r + gap : A.l - gap, x2 = right ? B.l - gap : B.r + gap;

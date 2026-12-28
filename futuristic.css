@@ -1112,20 +1112,21 @@ body.views-on .section-subtitle { max-width: 70ch; }
 .traj-stage {
     display: flex;
     flex-direction: column;
-    padding: 42px 22px 20px 30px;
+    padding: 42px 22px 34px 30px;
     overflow: hidden;
 }
 .hero-split .traj-stage { min-height: 0; }
 .traj-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-.traj-path { fill: none; stroke-width: 1.8; stroke-linecap: round; opacity: 0.7; transition: stroke 0.3s, stroke-width 0.3s, opacity 0.3s; }
+.traj-path { fill: none; stroke-width: 1.5; stroke-linecap: round; opacity: 0.7; transition: stroke 0.3s, stroke-width 0.3s, opacity 0.3s; }
 .traj-path-field { stroke: #c9924a; stroke-dasharray: 1 6; }
 .traj-path-done  { stroke: #6cc394; }
 .traj-path-plan  { stroke: #5aa7bb; stroke-dasharray: 6 5; }
-.traj-path.is-lit { stroke-width: 2.8; opacity: 1; }
+.traj-path.is-lit { stroke-width: 2.2; opacity: 1; }
 .traj-stage.has-active .traj-path:not(.is-lit) { opacity: 0.32; }
 .traj-path-field.is-lit { stroke: #b06c16; }
 .traj-path-done.is-lit  { stroke: #2f9a62; }
 .traj-path-plan.is-lit  { stroke: #0e7490; }
+.traj-spark { r: 2.6px; }
 .traj-spark-field { fill: #d08a2a; }
 .traj-spark-done  { fill: #45AF76; }
 .traj-spark-plan  { fill: #38bdf8; }

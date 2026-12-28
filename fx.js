@@ -381,16 +381,17 @@
         var svg = trajStage.querySelector('.traj-lines');
         var tNodes = Array.prototype.slice.call(trajStage.querySelectorAll('.traj-node')).sort(function (a, b) { return (+a.getAttribute('data-i')) - (+b.getAttribute('data-i')); });
         var detail = document.getElementById('traj-detail');
-        var EDGES = [[2, 10, 'field'], [10, 3, 'done'], [0, 3, 'field'], [3, 4, 'done'], [4, 5, 'done'], [5, 6, 'done'], [1, 9, 'field'], [6, 7, 'plan'], [6, 8, 'plan'], [6, 9, 'plan']];
-        var ORDER = [2, 10, 0, 3, 4, 5, 6, 7, 8, 1, 9];
+        var EDGES = [[0, 10, 'field'], [10, 2, 'field'], [0, 3, 'field'], [10, 4, 'done'], [3, 4, 'done'], [4, 5, 'done'], [5, 6, 'done'], [3, 6, 'done'], [1, 9, 'field'], [6, 7, 'plan'], [6, 8, 'plan'], [6, 9, 'plan']];
+        var ORDER = [0, 10, 2, 3, 4, 5, 6, 7, 8, 1, 9];
         var paths = [], current = -1, autoTimer = 0, userTouched = false;
 
         var narrowCheck = function () { trajStage.classList.toggle('traj-narrow', trajStage.clientWidth < 560); };
-        var center = function (li) {
-            var dot = li.querySelector('.traj-dot');
-            var r = dot.getBoundingClientRect(), s0 = trajStage.getBoundingClientRect();
-            return { x: r.left - s0.left + r.width / 2, y: r.top - s0.top + r.height / 2 };
+        var box = function (li) {
+            var r = li.querySelector('.traj-btn').getBoundingClientRect(), s0 = trajStage.getBoundingClientRect();
+            var x = r.left - s0.left, y = r.top - s0.top;
+            return { l: x, r: x + r.width, t: y, b: y + r.height, cx: x + r.width / 2, cy: y + r.height / 2 };
         };
+        var ARROW = { field: '#b06c16', done: '#2f9a62', plan: '#0e7490' };
         var drawLines = function () {
             if (!svg) return;
             narrowCheck();
@@ -398,14 +399,48 @@
             svg.setAttribute('viewBox', '0 0 ' + Math.max(1, s0.width) + ' ' + Math.max(1, s0.height));
             svg.setAttribute('width', s0.width); svg.setAttribute('height', s0.height);
             while (svg.firstChild) svg.removeChild(svg.firstChild);
+            var defs = document.createElementNS(svgNS, 'defs');
+            Object.keys(ARROW).forEach(function (k) {
+                var m = document.createElementNS(svgNS, 'marker');
+                m.setAttribute('id', 'traj-arrow-' + k);
+                m.setAttribute('viewBox', '0 0 10 10');
+                m.setAttribute('refX', '9'); m.setAttribute('refY', '5');
+                m.setAttribute('markerWidth', '7'); m.setAttribute('markerHeight', '7');
+                m.setAttribute('orient', 'auto-start-reverse');
+                var tri = document.createElementNS(svgNS, 'path');
+                tri.setAttribute('d', 'M0,0 L10,5 L0,10 z');
+                tri.setAttribute('fill', ARROW[k]);
+                m.appendChild(tri); defs.appendChild(m);
+            });
+            svg.appendChild(defs);
+            [['.traj-col-field', 0], ['.traj-col-done', 3], ['.traj-col-gap', 6], ['.traj-col-plan', 7]].forEach(function (cl) {
+                var lab = trajStage.querySelector(cl[0]);
+                if (lab && lab.style) lab.style.left = Math.round(box(tNodes[cl[1]]).l) + 'px';
+            });
             paths = EDGES.map(function (e) {
-                var a = center(tNodes[e[0]]), b = center(tNodes[e[1]]);
+                var A = box(tNodes[e[0]]), B = box(tNodes[e[1]]);
                 var p = document.createElementNS(svgNS, 'path');
-                var d;
-                if (Math.abs(a.y - b.y) < 8) d = 'M' + a.x + ' ' + a.y + ' L' + b.x + ' ' + b.y;
-                else { var my = (a.y + b.y) / 2; d = 'M' + a.x + ' ' + a.y + ' C' + a.x + ' ' + my + ' ' + b.x + ' ' + my + ' ' + b.x + ' ' + b.y; }
+                var d, gap = 4;
+                if (Math.abs(A.cx - B.cx) < 24) {
+                    // same column
+                    var down = B.cy > A.cy;
+                    var adjacent = down ? (B.t - A.b) < 40 : (A.t - B.b) < 40;
+                    if (adjacent) {
+                        var y1 = down ? A.b + gap : A.t - gap, y2 = down ? B.t - gap : B.b + gap;
+                        d = 'M' + A.cx + ' ' + y1 + ' L' + B.cx + ' ' + y2;
+                    } else {
+                        var bx = Math.min(A.l, B.l) - 22;
+                        d = 'M' + (A.l - gap) + ' ' + A.cy + ' C' + bx + ' ' + A.cy + ' ' + bx + ' ' + B.cy + ' ' + (B.l - gap) + ' ' + B.cy;
+                    }
+                } else {
+                    var right = B.cx > A.cx;
+                    var x1 = right ? A.r + gap : A.l - gap, x2 = right ? B.l - gap : B.r + gap;
+                    var mx = (x1 + x2) / 2;
+                    d = 'M' + x1 + ' ' + A.cy + ' C' + mx + ' ' + A.cy + ' ' + mx + ' ' + B.cy + ' ' + x2 + ' ' + B.cy;
+                }
                 p.setAttribute('d', d);
                 p.setAttribute('class', 'traj-path traj-path-' + e[2]);
+                p.setAttribute('marker-end', 'url(#traj-arrow-' + e[2] + ')');
                 svg.appendChild(p);
                 return { el: p, kind: e[2], from: e[0], to: e[1], len: p.getTotalLength ? p.getTotalLength() : 0 };
             });
@@ -431,7 +466,7 @@
             });
             sparkRaf = requestAnimationFrame(animate);
         };
-        var lightPaths = function (i) { paths.forEach(function (pp) { pp.el.classList.toggle('is-lit', pp.to === i || pp.from === i); }); };
+        var lightPaths = function (i) { trajStage.classList.toggle('has-active', i >= 0); paths.forEach(function (pp) { pp.el.classList.toggle('is-lit', pp.to === i || pp.from === i); }); };
         var show = function (i) {
             if (i === current) return;
             current = i;

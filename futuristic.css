@@ -648,8 +648,24 @@ body.views-on .section-subtitle { max-width: 70ch; }
 /* ---------- Vibe Apps filter ---------- */
 .vibe-page .hero-section { min-height: auto; padding-bottom: 0; }
 .vibe-page section:not(.hero-section) .section-container { padding-top: 56px; }
-.vibe-filter { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+.vibe-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    max-width: none;
+    margin: 0 0 22px;
+}
 .vf-btn {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    width: auto;
+    min-width: max-content;
+    white-space: nowrap;
+    line-height: 1.2;
     min-height: 40px;
     padding: 8px 16px;
     border-radius: 999px;

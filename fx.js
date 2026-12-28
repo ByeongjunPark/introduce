@@ -381,7 +381,7 @@
         var svg = trajStage.querySelector('.traj-lines');
         var tNodes = Array.prototype.slice.call(trajStage.querySelectorAll('.traj-node')).sort(function (a, b) { return (+a.getAttribute('data-i')) - (+b.getAttribute('data-i')); });
         var detail = document.getElementById('traj-detail');
-        var EDGES = [[0, 10, 'field'], [10, 2, 'field'], [0, 3, 'field'], [10, 4, 'done'], [3, 4, 'done'], [4, 5, 'done'], [5, 6, 'done'], [3, 6, 'done'], [1, 9, 'field'], [6, 7, 'plan'], [6, 8, 'plan'], [6, 9, 'plan']];
+        var EDGES = [[0, 10, 'field'], [10, 2, 'field'], [0, 3, 'field'], [3, 4, 'done'], [4, 5, 'done'], [5, 6, 'done'], [3, 6, 'done'], [1, 9, 'field'], [6, 7, 'plan'], [6, 8, 'plan'], [6, 9, 'plan']];
         var ORDER = [0, 10, 2, 3, 4, 5, 6, 7, 8, 1, 9];
         var paths = [], current = -1, autoTimer = 0, userTouched = false;
 

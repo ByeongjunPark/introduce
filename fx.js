@@ -1,6 +1,6 @@
 /* ==========================================================================
    FUTURISTIC LAYER: interactions (v4, light)
-   Fading simulator in the hero, role typer, stat counters, scroll progress,
+   Research trajectory in the hero, role typer, stat counters, scroll progress,
    card spotlight + tilt, magnetic buttons, staggered reveal, and a faint
    neural canvas on pages without a map. No external libraries.
    Everything honors prefers-reduced-motion and pauses when off-screen.
@@ -371,176 +371,98 @@
         return { start: start, isRunning: function () { return running; } };
     }
 
-    /* ---------------- Fading simulator (hero) ----------------
-       A concept illustration of the research, not data: an AI scaffold (cyan)
-       surrounds a learner's network. As AI support is withdrawn, the scaffold
-       fades; what the learner internalized stays lit (cognitive residue), what
-       depended on AI dims. The slider drives it; it also plays on its own. */
-    var mapCanvas = document.querySelector('.fade-canvas');
-    if (mapCanvas && mapCanvas.getContext) {
-        var stage = mapCanvas.parentElement;
-        var S = setupCanvas(mapCanvas, stage);
-        var ctx = S.ctx;
-        var slider = document.getElementById('ai-support');
-        var out = document.getElementById('ai-support-out');
-        var playBtn = document.getElementById('fade-play');
-        var phaseEl = stage.querySelector('.fade-phase');
-        var coreEl = stage.querySelector('.fade-core');
+    /* ---------------- Research trajectory (hero) ----------------
+       Past work (done) leads to the research gap, which forks into the three PhD
+       studies. Lines are drawn between the node centers, so the layout can
+       change freely with the screen. Each node opens its detail below. */
+    var trajStage = document.querySelector('.traj-stage');
+    if (trajStage) {
+        var svgNS = 'http://www.w3.org/2000/svg';
+        var svg = trajStage.querySelector('.traj-lines');
+        var tNodes = Array.prototype.slice.call(trajStage.querySelectorAll('.traj-node'));
+        var detail = document.getElementById('traj-detail');
+        var EDGES = [[0, 3, 'field'], [3, 4, 'done'], [4, 5, 'done'], [5, 6, 'done'], [2, 6, 'field'], [1, 9, 'field'], [6, 7, 'plan'], [6, 8, 'plan'], [6, 9, 'plan']];
+        var ORDER = [0, 3, 4, 5, 2, 6, 7, 8, 1, 9];
+        var paths = [], current = -1, autoTimer = 0, userTouched = false;
 
-        // deterministic pseudo-random so the picture is the same on every visit
-        var seed = 7;
-        var rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
-
-        var learner = [], scaffold = [], lLinks = [], sLinks = [];
-        var LN = 30, SN = 34;
-        for (var i = 0; i < LN; i++) {
-            var a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()) * 0.5;
-            learner.push({ ux: Math.cos(a) * r, uy: Math.sin(a) * r * 0.85, kept: rnd() < 0.62, ph: rnd() * 6.28, r: 3 + rnd() * 2.6 });
-        }
-        for (i = 0; i < SN; i++) {
-            var t = (i / SN) * Math.PI * 2 + rnd() * 0.12, ring = 0.72 + rnd() * 0.2;
-            scaffold.push({ ux: Math.cos(t) * ring, uy: Math.sin(t) * ring * 0.85, fade: (i * 0.618034) % 1, ph: rnd() * 6.28 });
-        }
-        for (i = 0; i < LN; i++) for (var j = i + 1; j < LN; j++) {
-            var dx = learner[i].ux - learner[j].ux, dy = learner[i].uy - learner[j].uy;
-            if (dx * dx + dy * dy < 0.07) lLinks.push([i, j]);
-        }
-        scaffold.forEach(function (s, si) {
-            var best = [], k;
-            for (k = 0; k < LN; k++) {
-                var ddx = s.ux - learner[k].ux, ddy = s.uy - learner[k].uy;
-                best.push({ k: k, d: ddx * ddx + ddy * ddy });
+        var narrowCheck = function () { trajStage.classList.toggle('traj-narrow', trajStage.clientWidth < 560); };
+        var center = function (li) {
+            var dot = li.querySelector('.traj-dot');
+            var r = dot.getBoundingClientRect(), s0 = trajStage.getBoundingClientRect();
+            return { x: r.left - s0.left + r.width / 2, y: r.top - s0.top + r.height / 2 };
+        };
+        var drawLines = function () {
+            if (!svg) return;
+            narrowCheck();
+            var s0 = trajStage.getBoundingClientRect();
+            svg.setAttribute('viewBox', '0 0 ' + Math.max(1, s0.width) + ' ' + Math.max(1, s0.height));
+            svg.setAttribute('width', s0.width); svg.setAttribute('height', s0.height);
+            while (svg.firstChild) svg.removeChild(svg.firstChild);
+            paths = EDGES.map(function (e) {
+                var a = center(tNodes[e[0]]), b = center(tNodes[e[1]]);
+                var p = document.createElementNS(svgNS, 'path');
+                var d;
+                if (Math.abs(a.y - b.y) < 8) d = 'M' + a.x + ' ' + a.y + ' L' + b.x + ' ' + b.y;
+                else { var my = (a.y + b.y) / 2; d = 'M' + a.x + ' ' + a.y + ' C' + a.x + ' ' + my + ' ' + b.x + ' ' + my + ' ' + b.x + ' ' + b.y; }
+                p.setAttribute('d', d);
+                p.setAttribute('class', 'traj-path traj-path-' + e[2]);
+                svg.appendChild(p);
+                return { el: p, kind: e[2], from: e[0], to: e[1], len: p.getTotalLength ? p.getTotalLength() : 0 };
+            });
+            // travelling sparks
+            if (!reduced) paths.forEach(function (pp, k) {
+                var c = document.createElementNS(svgNS, 'circle');
+                c.setAttribute('r', pp.kind === 'plan' ? 3 : 3.5);
+                c.setAttribute('class', 'traj-spark traj-spark-' + pp.kind);
+                svg.appendChild(c);
+                pp.spark = c; pp.off = k * 0.17;
+            });
+            if (current >= 0) lightPaths(current);
+        };
+        var t0 = 0, sparkRaf = 0;
+        var animate = function (ts) {
+            t0 = ts;
+            paths.forEach(function (pp) {
+                if (!pp.spark || !pp.len) return;
+                var u = ((ts / 3200) + pp.off) % 1;
+                var pt = pp.el.getPointAtLength(u * pp.len);
+                pp.spark.setAttribute('cx', pt.x); pp.spark.setAttribute('cy', pt.y);
+                pp.spark.setAttribute('opacity', (Math.sin(u * Math.PI)).toFixed(2));
+            });
+            sparkRaf = requestAnimationFrame(animate);
+        };
+        var lightPaths = function (i) { paths.forEach(function (pp) { pp.el.classList.toggle('is-lit', pp.to === i || pp.from === i); }); };
+        var show = function (i) {
+            if (i === current) return;
+            current = i;
+            tNodes.forEach(function (li, k) {
+                var on = k === i;
+                li.classList.toggle('is-active', on);
+                li.querySelector('.traj-btn').setAttribute('aria-pressed', on ? 'true' : 'false');
+            });
+            lightPaths(i);
+            var tpl = tNodes[i].querySelector('.traj-tpl');
+            if (detail && tpl) {
+                detail.innerHTML = '';
+                detail.appendChild(tpl.content.cloneNode(true));
+                if (!reduced) { detail.classList.remove('view-enter'); void detail.offsetWidth; detail.classList.add('view-enter'); }
             }
-            best.sort(function (p, q) { return p.d - q.d; });
-            sLinks.push([si, best[0].k]); sLinks.push([si, best[1].k]);
-            sLinks.push([si, (si + 1) % SN, true]);
+        };
+        tNodes.forEach(function (li, k) {
+            var btn = li.querySelector('.traj-btn');
+            btn.addEventListener('click', function () { userTouched = true; clearInterval(autoTimer); show(k); });
+            btn.addEventListener('mouseenter', function () { if (window.matchMedia('(hover: hover)').matches) { userTouched = true; clearInterval(autoTimer); show(k); } });
         });
 
-        var support = 1, target = 1, auto = !reduced, dir = -1, hold = 1800, t0 = 0, pulses = [];
-        var clamp01 = function (v) { return Math.max(0, Math.min(1, v)); };
-        var smooth = function (e0, e1, x) { var u = clamp01((x - e0) / (e1 - e0)); return u * u * (3 - 2 * u); };
-
-        var setUI = function () {
-            var pct = Math.round(support * 100);
-            if (out) out.textContent = pct + '%';
-            if (slider && document.activeElement !== slider) slider.value = pct;
-            if (phaseEl) phaseEl.textContent = support > 0.66 ? 'S1 · With AI' : (support > 0.2 ? 'S2 · Fading AI support' : 'S2 · Without AI');
-            if (coreEl) coreEl.classList.toggle('on', support < 0.22);
-        };
-
-        var draw = function (dt) {
-            if (S.changed()) S.resize();
-            var W = S.W, H = S.H, cx = W / 2, cy = H / 2 - 4, R = Math.min(W * 0.46, H * 0.5);
-            t0 += dt;
-            // auto play: glide down, hold, glide up, hold
-            if (dt && auto) {
-                if (hold > 0) hold -= dt;
-                else {
-                    target += dir * dt / 5200;
-                    if (target <= 0) { target = 0; dir = 1; hold = 2600; }
-                    if (target >= 1) { target = 1; dir = -1; hold = 1800; }
-                }
-            }
-            support += (target - support) * (dt ? Math.min(1, dt / 160) : 1);
-            setUI();
-            ctx.clearRect(0, 0, W, H);
-
-            var wob = reduced ? 0 : 1;
-            var P = function (n, amp) {
-                return { x: cx + (n.ux + Math.sin(t0 * 0.0008 + n.ph) * 0.012 * amp * wob) * R * 1.9, y: cy + (n.uy + Math.cos(t0 * 0.0007 + n.ph) * 0.012 * amp * wob) * R * 1.9 };
-            };
-            var lp = learner.map(function (n) { return P(n, 1); });
-            var sp = scaffold.map(function (n) { return P(n, 1.6); });
-            var sAlpha = scaffold.map(function (n) { return smooth(n.fade * 0.85, n.fade * 0.85 + 0.15, support); });
-            var lBright = learner.map(function (n) { return n.kept ? 1 : 0.18 + 0.82 * smooth(0.05, 0.6, support); });
-
-            // scaffold shell
-            sLinks.forEach(function (lk) {
-                var al = sAlpha[lk[0]];
-                if (al <= 0.01) return;
-                var b = lk[2] ? sp[lk[1]] : lp[lk[1]], a2 = sp[lk[0]];
-                ctx.strokeStyle = lk[2] ? 'rgba(14,116,144,' + (0.28 * al).toFixed(3) + ')' : 'rgba(56,189,248,' + (0.3 * al).toFixed(3) + ')';
-                ctx.lineWidth = lk[2] ? 1.4 : 1;
-                ctx.beginPath(); ctx.moveTo(a2.x, a2.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-                if (!lk[2] && dt && !reduced && Math.random() < 0.004 * al) pulses.push({ a: a2, bi: lk[1], t: 0, ai: true });
-            });
-            // learner links
-            lLinks.forEach(function (lk) {
-                var b1 = lBright[lk[0]], b2 = lBright[lk[1]], both = learner[lk[0]].kept && learner[lk[1]].kept;
-                var al = Math.min(b1, b2) * (both ? 0.5 : 0.3);
-                ctx.strokeStyle = both ? 'rgba(31,122,77,' + al.toFixed(3) + ')' : 'rgba(95,110,130,' + al.toFixed(3) + ')';
-                ctx.lineWidth = both ? 1.4 : 1;
-                ctx.beginPath(); ctx.moveTo(lp[lk[0]].x, lp[lk[0]].y); ctx.lineTo(lp[lk[1]].x, lp[lk[1]].y); ctx.stroke();
-                if (both && dt && !reduced && Math.random() < 0.0035 * (1.2 - support)) pulses.push({ a: lp[lk[0]], bi: lk[1], t: 0, ai: false });
-            });
-            // pulses: AI feedback flowing in while support is high, the learner's own activity once it fades
-            for (var pi = pulses.length - 1; pi >= 0; pi--) {
-                var pu = pulses[pi];
-                pu.t += dt * 0.0014;
-                if (pu.t >= 1) { pulses.splice(pi, 1); continue; }
-                var bpt = lp[pu.bi];
-                ctx.fillStyle = pu.ai ? 'rgba(56,189,248,0.95)' : 'rgba(69,175,118,0.95)';
-                ctx.beginPath(); ctx.arc(pu.a.x + (bpt.x - pu.a.x) * pu.t, pu.a.y + (bpt.y - pu.a.y) * pu.t, 2.4, 0, 6.283); ctx.fill();
-            }
-            // residue glow when support is low
-            var res = 1 - smooth(0.05, 0.45, support);
-            if (res > 0.01) {
-                var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R * 0.95);
-                g.addColorStop(0, 'rgba(69,175,118,' + (0.22 * res).toFixed(3) + ')');
-                g.addColorStop(1, 'rgba(69,175,118,0)');
-                ctx.fillStyle = g; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-            }
-            // scaffold nodes (hollow squares read as "support structure")
-            scaffold.forEach(function (n, k) {
-                var al = sAlpha[k];
-                if (al <= 0.01) return;
-                var q = sp[k], sz = 7;
-                ctx.globalAlpha = al;
-                ctx.fillStyle = '#ffffff'; ctx.strokeStyle = '#0e7490'; ctx.lineWidth = 1.6;
-                ctx.beginPath();
-                if (ctx.roundRect) ctx.roundRect(q.x - sz / 2, q.y - sz / 2, sz, sz, 2); else ctx.rect(q.x - sz / 2, q.y - sz / 2, sz, sz);
-                ctx.fill(); ctx.stroke();
-                ctx.globalAlpha = 1;
-            });
-            // learner nodes
-            learner.forEach(function (n, k) {
-                var q = lp[k], b = lBright[k];
-                if (n.kept) {
-                    ctx.fillStyle = 'rgba(69,175,118,' + (0.35 + 0.65 * b).toFixed(3) + ')';
-                    ctx.beginPath(); ctx.arc(q.x, q.y, n.r + res * 1.4, 0, 6.283); ctx.fill();
-                    ctx.fillStyle = '#ffffff';
-                    ctx.beginPath(); ctx.arc(q.x, q.y, (n.r + res * 1.4) * 0.38, 0, 6.283); ctx.fill();
-                } else {
-                    ctx.fillStyle = 'rgba(95,110,130,' + (0.2 + 0.6 * b).toFixed(3) + ')';
-                    ctx.beginPath(); ctx.arc(q.x, q.y, n.r * (0.7 + 0.3 * b), 0, 6.283); ctx.fill();
-                }
-            });
-        };
-
-        S.resize();
-        var loop = runLoop(stage, draw);
-        draw(0);
-        loop.start();
-        S.watch(function () { draw(0); loop.start(); });
-
-        var pause = function (yes) {
-            auto = !yes;
-            if (playBtn) {
-                playBtn.setAttribute('aria-pressed', auto ? 'true' : 'false');
-                playBtn.setAttribute('aria-label', auto ? 'Pause the animation' : 'Play the animation');
-                playBtn.innerHTML = '<i class="fa-solid ' + (auto ? 'fa-pause' : 'fa-play') + '" aria-hidden="true"></i>';
-            }
-            if (auto) { dir = target > 0.5 ? -1 : 1; hold = 0; }
-        };
-        if (reduced) pause(true);
-        if (slider) {
-            slider.addEventListener('input', function () {
-                pause(true);
-                target = slider.value / 100;
-                if (!loop.isRunning()) { support = target; draw(0); }
-            });
+        drawLines();
+        show(0);
+        if (!reduced) {
+            sparkRaf = requestAnimationFrame(animate);
+            autoTimer = setInterval(function () { if (!userTouched && !document.hidden) show(ORDER[(ORDER.indexOf(current) + 1) % ORDER.length]); }, 4800);
         }
-        if (playBtn) playBtn.addEventListener('click', function () { pause(auto); if (auto) loop.start(); });
+        if ('ResizeObserver' in window) new ResizeObserver(function () { drawLines(); }).observe(trajStage);
+        window.addEventListener('load', drawLines);
+        window.addEventListener('resize', drawLines);
     }
 
     /* ---------------- Faint neural canvas (pages without a map) ---------------- */

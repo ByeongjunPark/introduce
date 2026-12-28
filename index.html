@@ -32,7 +32,7 @@
     
     <!-- Stylesheet -->
     <link rel="stylesheet" href="style.css?v=2.2">
-    <link rel="stylesheet" href="futuristic.css?v=7.0">
+    <link rel="stylesheet" href="futuristic.css?v=8.0">
     <meta name="theme-color" content="#f6f8f7">
 </head>
 <body data-theme="light">
@@ -107,25 +107,88 @@
                     </div>
                 </div>
             </div>
-            <aside class="hero-map fade-in" aria-label="Fading of AI support and cognitive residue">
-                <div class="map-head"><span class="map-dot" aria-hidden="true"></span><span aria-hidden="true">fading_simulator</span><span class="map-hint">Concept illustration</span></div>
-                <div class="map-stage fade-stage" data-center="Cognitive Residue" data-apps="Cyclical Modular LMS|Criminal Procedure Simulation|Time-Attack Vocabulary|Eco-Challenge|Financial Quest|GRE Writing Workbench|Second Brain|PD Certificate Portal|Multi-Clone Web App|Docs to Sheets Migrator|Recycling Points Portal|AI Ethics Chatbot|CBIL Design Assistant|EdTech Taxonomy Curator|Metacognition AI System" data-apps-href="vibe-portfolio.html">
-                    <canvas class="map-canvas fade-canvas" role="img" aria-label="Concept illustration: as AI support is withdrawn, the AI scaffold fades and the capabilities a learner has internalized remain as cognitive residue, while those that depended on AI dim."></canvas>
-                    <span class="fade-phase" aria-hidden="true">S1 · With AI</span>
-                    <span class="fade-core" aria-hidden="true">Cognitive Residue</span>
+            <aside class="hero-map traj-card fade-in" aria-label="Research trajectory from classroom to PhD studies">
+                <div class="map-head"><span class="map-dot" aria-hidden="true"></span><span aria-hidden="true">research_trajectory</span><span class="map-hint">Field → research → PhD</span></div>
+                <div class="map-stage traj-stage" data-apps="Cyclical Modular LMS|Criminal Procedure Simulation|Time-Attack Vocabulary|Eco-Challenge|Financial Quest|GRE Writing Workbench|Second Brain|PD Certificate Portal|Multi-Clone Web App|Docs to Sheets Migrator|Recycling Points Portal|AI Ethics Chatbot|CBIL Design Assistant|EdTech Taxonomy Curator|Metacognition AI System">
+                    <svg class="traj-lines" aria-hidden="true"></svg>
+                    <span class="traj-col traj-col-field" aria-hidden="true">In the field</span>
+                    <span class="traj-col traj-col-done" aria-hidden="true">Research so far</span>
+                    <span class="traj-col traj-col-gap" aria-hidden="true">The gap</span>
+                    <span class="traj-col traj-col-plan" aria-hidden="true">PhD plan</span>
+                    <ol class="traj-list">
+                        <li class="traj-node traj-field" data-i="0" style="grid-area:f1">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-person-chalkboard" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">2018–Present</span><span class="traj-title">Social studies classroom</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">In the field</span><strong>Social Studies Teacher</strong><p>Changwon Girls' HS (2025–Present) · Changwon Yongho HS (2022–2025) · Jinhae Yongwon HS (2018–2022). Broadly engaged in and put into classroom practice digital-based education, Global Citizenship Education (GCED), and financial education.</p><p class="td-open">The classroom is where the questions start: my master's study was carried out with my own students.</p><span class="td-links"><a href="#experience">See experience</a></span></template>
+                        </li>
+                        <li class="traj-node traj-field" data-i="1" style="grid-area:f2">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-users" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">2024–Present</span><span class="traj-title">Teacher PD with 500+ educators</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">In the field</span><strong>Teacher professional development</strong><p>Leader (Academic Division) of the Gyeongnam AI Digital Leading Educator Group, directing digital transformation research, teacher workshops, and school curriculum implementation guidelines. Founder of G-DEAL, a network of 500+ educators, and developer of the course "First Steps in Vibe Coding with Google".</p><p class="td-open">Working with teachers is why Study 3 builds a lesson-planning tool for them.</p><span class="td-links"><a href="#experience">See experience</a><a href="vibe-portfolio.html">Vibe Apps</a></span></template>
+                        </li>
+                        <li class="traj-node traj-field" data-i="2" style="grid-area:f3">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-landmark" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">2024–Present</span><span class="traj-title">AI education policy</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">In the field</span><strong>Policy and advisory work</strong><p>Committee Member of the Gyeongnam Office of Education AI Strategy Committee (Vision &amp; Policy Subcommittee), Review Panel Member for the Ministry of Education's AI Ethics Principles for Education, and TF Member of the Gyeongnam AI Digital Comprehensive Policy Initiative.</p><p class="td-open">This work ties the studies to how AI is being introduced across schools in Gyeongnam.</p><span class="td-links"><a href="#experience">See experience</a></span></template>
+                        </li>
+                        <li class="traj-node traj-done" data-i="3" style="grid-area:r1">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-comments" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">2023–2026</span><span class="traj-title">AI chatbot scaffolding for argumentative writing</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">Done · first author</span><strong>Master's study</strong><p>Instructional design principles and chatbot prompts for argumentative writing on controversial issues, applying Merrill's first principles of instruction. Students' writing scores improved, and the thesis received the Outstanding Thesis Award at KNUE.</p><p class="td-open">Left open: did the gains reflect genuine internalization or temporary dependence on AI support?</p><span class="td-links"><a href="http://dx.doi.org/10.15833/KAFEIAM.32.2.849" target="_blank" rel="noopener">DOI: 10.15833/KAFEIAM.32.2.849</a></span></template>
+                        </li>
+                        <li class="traj-node traj-done" data-i="4" style="grid-area:r2">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">2026</span><span class="traj-title">Generative AI meta-learning model</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">Done · second author</span><strong>Meta-learning instructional model</strong><p>A generative AI-based meta-learning instructional model to enhance learner agency in the AI era. I established its design-based research framework and theoretical background.</p><span class="td-links"><a href="#publications">See publications</a></span></template>
+                        </li>
+                        <li class="traj-node traj-done" data-i="5" style="grid-area:r3">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-brain" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">2026</span><span class="traj-title">Metacognition &amp; AI-use reflection system</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">Done · first author</span><strong>Conversational AI system for K-12 learners</strong><p>Design principles and a prototype that supports learners' metacognition and their reflection on human-AI interaction, validated with an expert panel and a usability evaluation.</p><p class="td-open">Left open: whether these capabilities developed or persisted.</p><span class="td-links"><a href="https://cognitivestragegy-chatbot.pbj-493.workers.dev/" target="_blank" rel="noopener">Open the system</a><a href="#publications">Paper (under review)</a></span></template>
+                        </li>
+                        <li class="traj-node traj-gap" data-i="6" style="grid-area:gap">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-question" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">Research gap</span><span class="traj-title">What remains once AI support is withdrawn?</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">The gap</span><strong>Central question</strong><p>None of these studies established what learners retain after AI support is withdrawn. I call it <b>cognitive residue</b>: the capabilities that remain when AI assistance ends.</p><span class="td-links"><a href="#research-agenda">Read the research agenda</a></span></template>
+                        </li>
+                        <li class="traj-node traj-plan" data-i="7" style="grid-area:s1">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">PhD · S1</span><span class="traj-title">AI feedback literacy &amp; AI as a cognitive tool</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">Planned study 1</span><strong>Effects with AI</strong><p>How do AI feedback features, such as amount and format, shape learners' understanding, judgment, and emotional responses to feedback, and how do these processes contribute to performance improvement?</p><span class="td-links"><a href="#research-agenda">Study details</a></span></template>
+                        </li>
+                        <li class="traj-node traj-plan" data-i="8" style="grid-area:s2">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-arrow-trend-down" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">PhD · S2</span><span class="traj-title">Cognitive residue &amp; the fading of AI support</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">Planned study 2</span><strong>Effects of AI</strong><p>How do the method and timing of AI-support withdrawal affect what learners can still do without AI, measured immediately and after a delay?</p><span class="td-links"><a href="#research-agenda">Study details</a></span></template>
+                        </li>
+                        <li class="traj-node traj-plan" data-i="9" style="grid-area:s3">
+                            <button type="button" class="traj-btn" aria-controls="traj-detail" aria-pressed="false">
+                                <span class="traj-dot"><i class="fa-solid fa-chalkboard-user" aria-hidden="true"></i></span>
+                                <span class="traj-txt"><span class="traj-year">PhD · S3</span><span class="traj-title">A lesson-planning tool for teachers</span></span>
+                            </button>
+                            <template class="traj-tpl"><span class="td-kicker">Planned study 3</span><strong>Into classrooms</strong><p>Through design-based research, a tool that helps teachers plan lessons with AI feedback literacy and fading within the lessons they already plan, and tests whether those lessons help learners retain cognitive residue.</p><span class="td-links"><a href="#research-agenda">Study details</a></span></template>
+                        </li>
+                    </ol>
                 </div>
-                <div class="fade-controls">
-                    <label for="ai-support">AI support</label>
-                    <input type="range" id="ai-support" min="0" max="100" value="100" step="1">
-                    <output for="ai-support" id="ai-support-out">100%</output>
-                    <button type="button" class="fade-play" id="fade-play" aria-pressed="true" aria-label="Pause the animation"><i class="fa-solid fa-pause" aria-hidden="true"></i></button>
-                </div>
-                <div class="map-legend" aria-hidden="true"><span><i class="lg-app"></i>AI scaffold</span><span><i class="lg-research"></i>Internalized</span><span><i class="lg-dep"></i>Dependent on AI</span></div>
-                <div class="map-qs">
-                    <a class="map-q" href="#research-agenda"><em>S1</em><span>AI Feedback Literacy &amp; AI as a Cognitive Tool</span></a>
-                    <a class="map-q" href="#research-agenda"><em>S2</em><span>Cognitive Residue &amp; the Fading of AI Support</span></a>
-                    <a class="map-q" href="#research-agenda"><em>S3</em><span>A Lesson-Planning Tool for Teachers</span></a>
-                </div>
+                <div class="traj-detail" id="traj-detail" aria-live="polite"></div>
             </aside>
         </div>
         <div class="section-container hero-below">
@@ -1081,6 +1144,6 @@
 
     <!-- Script -->
     <script src="script.js?v=1.1"></script>
-    <script src="fx.js?v=7.0"></script>
+    <script src="fx.js?v=8.0"></script>
 </body>
 </html>
